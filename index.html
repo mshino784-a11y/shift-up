@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.6.94</title>
+<title>シフト希望表 ver.6.93</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Hiragino Kaku Gothic ProN','Meiryo','Yu Gothic',sans-serif;background:#e8eaf0;color:#222;min-height:100vh;font-size:13px;}
@@ -311,7 +311,7 @@ body.home-mode .hdr-ym{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.6.94</h1>
+  <h1>シフト希望表 ver.6.93</h1>
   <div class="hdr-right">
     <button class="btn btn-dark" id="homeNavBtn" onclick="goHome()">ホーム</button>
     <span class="hdr-ym"><select id="yearSel"></select>年
@@ -3289,7 +3289,7 @@ function localSearchRepair(P) {
     for (let h=0; h<2; h++) {
       if (!slotNeed(d,h)) continue;
       const k = cnt[d][h];
-      if (k < req) c += (HARD*5)*(req-k); else if (k > req) c += (HARD*0.6)*(k-req);
+      if (k < req) c += (HARD*6)*(req-k); else if (k > req) c += (HARD*0.6)*(k-req);
     }
     if (dcnt[d] > dayMax) c += HARD*(dcnt[d]-dayMax); /* 1日の人数上限（4人）を超えた分 */
     return c;
@@ -3355,10 +3355,10 @@ function localSearchRepair(P) {
     if (sunN > 2) c += HARD*(sunN-2);
     if (oneC[si]) { let wd=0; for (let d=1; d<=days; d++) if (!P.hols[d] && row[d]) wd++; if (wd > 1) c += HARD*(wd-1); }
     const tc = P.targetCapHalves(si);
-    if (halves > tc) c += HARD*(halves-tc);
+    if (halves > tc) c += (HARD*4)*(halves-tc);
     const th = P.targetHalves(si);
     if (th !== null) c += (consolidatePhase ? 30 : 50)*Math.abs(halves - th);
-    if (cap) for (let k=0; k<per.length; k++) if (per[k] > cap) c += HARD*(per[k]-cap);
+    if (cap) for (let k=0; k<per.length; k++) if (per[k] > cap) c += (HARD*4)*(per[k]-cap);
     if (consolidatePhase) for (let k=0; k<weekN; k++) c += perW[k]*perW[k];
     return c;
   }
@@ -3406,7 +3406,24 @@ function localSearchRepair(P) {
   const startShort = shortage();
   const startRows = cur.map(function(r){ return Int8Array.from(r); });
   let best = (startShort === 0) ? cur.map(function(r){ return Int8Array.from(r); }) : null;
-  let bestShort = startShort, bestViol = violations(startRows);
+  function critViolations(rows){
+    let cv = 0;
+    for (let si=0; si<n; si++) {
+      let halves=0, halvesF=0; const cap=P.cap(si), per={}, perF={};
+      for (let d=1; d<=days; d++) {
+        const s = P.hols[d]?0:rows[si][d];
+        if (s) {
+          const hc = P.isSun(d)?2:(s===3?2:1); halves += hc;
+          const hf = bits[s & P.fixedMask(si,d)]; halvesF += hf;
+          if (cap) { const k = P.unitMonth(si)?'m':P.weekOf(d); per[k]=(per[k]||0)+hc; perF[k]=(perF[k]||0)+hf; }
+        }
+      }
+      if (halves - halvesF > Math.max(0, P.targetCapHalves(si) - halvesF)) cv++;
+      if (cap) Object.keys(per).forEach(function(k){ if (per[k]-perF[k] > Math.max(0, cap-perF[k])) cv++; });
+    }
+    return cv;
+  }
+  let bestShort = startShort, bestCrit = critViolations(startRows), bestViol = violations(startRows);
   let nearBest = null, nearBestScore = startShort * 300 + violations(startRows) * 200;
 
   /* 動かせるマス（選べる状態が2つ以上あるもの） */
@@ -3653,7 +3670,7 @@ function localSearchRepair(P) {
   })();
   const t0 = Date.now(), LIMIT_MS = 5000;
   const ROUNDS = 60, ITER = 60000;
-  for (let round=0; round<ROUNDS && (bestShort>0 || bestViol>0) && (round<3 || Date.now()-t0 < LIMIT_MS); round++) {
+  for (let round=0; round<ROUNDS && bestShort>0 && (round<3 || Date.now()-t0 < LIMIT_MS); round++) {
     const seedRows = best ? best : (nearBest && round % 2 === 1 ? nearBest : startRows);
     for (let si=0; si<n; si++) cur[si].set(seedRows[si]);
     if (round > 0 && !(nearBest && round % 2 === 1)) {
@@ -3676,8 +3693,8 @@ function localSearchRepair(P) {
           if (sh <= bestShort) {
             const rows = cur.map(function(x){ return Int8Array.from(x); });
             const vv = violations(rows);
-            if (sh < bestShort || (sh === bestShort && vv < bestViol)) { bestShort = sh; bestViol = vv; best = rows; if (sh === 0 && vv === 0) break; }
-            const sc = sh * 300 + vv * 200;
+            const cv = critViolations(rows); if (sh < bestShort || (sh === bestShort && (cv < bestCrit || (cv === bestCrit && vv < bestViol)))) { bestShort = sh; bestCrit = cv; bestViol = vv; best = rows; if (sh === 0 && cv === 0 && vv === 0) break; }
+            const sc = sh * 600 + critViolations(rows) * 400 + vv * 100;
             if (sc < nearBestScore) { nearBestScore = sc; nearBest = rows; }
           }
         }
