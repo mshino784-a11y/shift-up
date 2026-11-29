@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.6.91</title>
+<title>シフト希望表 ver.6.92</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Hiragino Kaku Gothic ProN','Meiryo','Yu Gothic',sans-serif;background:#e8eaf0;color:#222;min-height:100vh;font-size:13px;}
@@ -311,7 +311,7 @@ body.home-mode .hdr-ym{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.6.91</h1>
+  <h1>シフト希望表 ver.6.92</h1>
   <div class="hdr-right">
     <button class="btn btn-dark" id="homeNavBtn" onclick="goHome()">ホーム</button>
     <span class="hdr-ym"><select id="yearSel"></select>年
@@ -591,7 +591,7 @@ body.home-mode .hdr-ym{display:none;}
 const STAFF_DEF = [
   '森 玲子','佐藤 祐子','浅野 ゆり子','加屋野 美紀','椙山 真澄',
   '熊本 和美','髙橋 洋子','西島 紀子','神宮司 智子','篠　智子',
-  '金澤 緑','高橋 貴美枝','櫻井 佐和子','島袋 公子','中山 琴美','柳川 たづ江'
+  '金澤 緑','高橋 貴美枝','櫻井 佐和子','島袋 公子','中山 琴美','柳川 たづ江','杉山 貴代子'
 ];
 const WD = ['日','月','火','水','木','金','土'];
 const SL = ['','×','○'];
@@ -1374,32 +1374,30 @@ function deleteHomeStaff(si) {
    休業日：5,10,12,19,26,29,30,31日。目標日数は右端の列のとおり（16人目は未設定）。
    選んだ月が12月以外の場合も、同じ日付のパターンで入ります（存在しない日は入りません）。 */
 const DEMO_HOLS = [5,10,12,19,26,29,30,31];
-const DEMO_TARGETS = [6.5,5.5,2,4,5,1,4,6,1,7.5,3,3.5,7,6,7,null];
+const DEMO_TARGETS = [6.5,5.5,2,4,5,1,4,6,1,7.5,3,3.5,7,6,7,null,1];
 /* デモのペース初期状態（画像のとおり。名前で指定） */
-const DEMO_PACES = {'森 玲子':'w2','佐藤 祐子':'w2','浅野 ゆり子':'w05','加屋野 美紀':'w1','椙山 真澄':'w2','熊本 和美':'m1','髙橋 洋子':'w1','西島 紀子':'w2','神宮司 智子':'m1','篠　智子':'w2','金澤 緑':'w1','高橋 貴美枝':'w1','櫻井 佐和子':'w2','島袋 公子':'w2','中山 琴美':'w2','柳川 たづ江':'w1'};
+const DEMO_PACES = {'森 玲子':'w2','佐藤 祐子':'w2','浅野 ゆり子':'w05','加屋野 美紀':'w1','椙山 真澄':'w2','熊本 和美':'m1','髙橋 洋子':'w1','西島 紀子':'w2','神宮司 智子':'m1','篠　智子':'w2','金澤 緑':'w1','高橋 貴美枝':'w1','櫻井 佐和子':'w2','島袋 公子':'w2','中山 琴美':'w2','柳川 たづ江':'w1','杉山 貴代子':'m1'};
 /* デモの終日のみ初期状態（画像のとおり。名前で指定） */
-const DEMO_NOHALF = {'加屋野 美紀':true,'椙山 真澄':true,'熊本 和美':true,'髙橋 洋子':true,'神宮司 智子':true,'金澤 緑':true};
-/* デモの目標厳守（許容0）の初期状態（写真のとおり。名前で指定） */
-const DEMO_EXACT = {'森 玲子':true,'佐藤 祐子':true,'浅野 ゆり子':true,'加屋野 美紀':true,'椙山 真澄':true,'熊本 和美':true,'髙橋 洋子':true,'西島 紀子':true,'島袋 公子':true,'柳川 たづ江':true};
-/* 写真の名簿で「目標±0.5」だった人（それ以外は±1） */
-const DEMO_TOL05 = {'神宮司 智子':true,'篠　智子':true,'金澤 緑':true,'高橋 貴美枝':true,'櫻井 佐和子':true,'中山 琴美':true};
-/* デモの連勤制限初期状態（写真のとおり。名前で指定） */
-const DEMO_NORUN = {'森 玲子':true,'佐藤 祐子':true,'浅野 ゆり子':true,'髙橋 洋子':true,'西島 紀子':true,'金澤 緑':true,'柳川 たづ江':true};
-/* デモの組み合わせ初期状態（写真のとおり） */
+const DEMO_NOHALF = {'加屋野 美紀':true,'椙山 真澄':true,'熊本 和美':true,'髙橋 洋子':true,'神宮司 智子':true,'金澤 緑':true,'櫻井 佐和子':true,'杉山 貴代子':true};
+/* デモの目標厳守（許容0）の初期状態（画像のとおり全員目標厳守） */
+const DEMO_EXACT = {'森 玲子':true,'佐藤 祐子':true,'浅野 ゆり子':true,'加屋野 美紀':true,'椙山 真澄':true,'熊本 和美':true,'髙橋 洋子':true,'西島 紀子':true,'神宮司 智子':true,'篠　智子':true,'金澤 緑':true,'高橋 貴美枝':true,'櫻井 佐和子':true,'島袋 公子':true,'中山 琴美':true,'柳川 たづ江':true,'杉山 貴代子':true};
+const DEMO_TOL05 = {};
+/* デモの連勤制限初期状態（画像のとおり。名前で指定） */
+const DEMO_NORUN = {'森 玲子':true,'佐藤 祐子':true,'浅野 ゆり子':true,'髙橋 洋子':true,'西島 紀子':true,'金澤 緑':true,'柳川 たづ江':true,'杉山 貴代子':true};
+/* デモの組み合わせ初期状態（画像のとおり） */
 const DEMO_CONFLICTS = [['森 玲子', '佐藤 祐子'], ['森 玲子', '椙山 真澄']];
-/* デモの確定日（終日）：2026-11-27の写真の状態 */
-const DEMO_FIXED = { '加屋野 美紀': [7, 14, 22, 28], '椙山 真澄': [1, 11, 20, 28], '髙橋 洋子': [11, 16, 21, 25], '神宮司 智子': [20], '金澤 緑': [2, 16], '櫻井 佐和子': [9, 14, 17, 23, 24], '島袋 公子': [6, 13, 20, 27], '中山 琴美': [1, 9, 16, 18, 23] };
+/* デモの確定日（終日）：画像のとおり */
+const DEMO_FIXED = { '加屋野 美紀': [7, 14, 22, 28], '椙山 真澄': [1, 11, 20, 28], '熊本 和美': [8], '髙橋 洋子': [11, 16, 21, 25], '神宮司 智子': [20], '金澤 緑': [2, 16], '櫻井 佐和子': [9, 14, 17, 23, 24], '島袋 公子': [6, 13, 20], '中山 琴美': [1, 9, 16, 18, 23] };
 /* デモの半日確定（[日, 半日] の組。0=午前、1=午後） */
 const DEMO_FIXED_HALF = { '椙山 真澄': [[8, 0], [25, 0]], '高橋 貴美枝': [[3, 0], [7, 0], [9, 0], [14, 0], [17, 0], [21, 0], [22, 0]], '中山 琴美': [[4, 0], [17, 1]] };
-/* デモの1日選択候補：熊本 和美の1・8・15日を候補にする */
-const DEMO_CAND = { '熊本 和美': [1, 8, 15] };
+const DEMO_CAND = {};
 const DEMO_SHIFTS = [
-  /*  1 森 玲子     */ ['OO','OO','OO','OO','--','OO','OO','OO','OO','--','OO','--','XX','XX','OO','OO','OO','OO','--','OO','OO','OO','OO','OO','OX','--','XX','XX','--','--','--'],
+  /*  1 森 玲子     */ ['OO','OO','OO','OO','--','OO','OO','OO','OO','--','OO','--','XX','XX','OO','OO','OO','XX','--','OO','OO','OO','OO','OO','OX','--','XX','XX','--','--','--'],
   /*  2 佐藤 祐子   */ ['OO','XX','OO','OO','--','OO','XX','OO','XX','--','OO','--','OO','OO','OO','XX','OO','OO','--','OO','OO','OO','XX','XX','OO','--','OO','OO','--','--','--'],
   /*  3 浅野 ゆり子 */ ['XX','XX','OO','OO','--','XX','OO','OO','XX','--','XX','--','XX','OO','OO','XX','OO','XX','--','XX','OO','OO','XX','XX','XX','--','XX','XX','--','--','--'],
   /*  4 加屋野 美紀 */ ['XX','XX','XX','XX','--','XX','OO','XX','XX','--','XX','--','XX','OO','XX','XX','XX','XX','--','XX','XX','OO','XX','XX','XX','--','XX','OO','--','--','--'],
   /*  5 椙山 真澄   */ ['OO','XX','XX','XX','--','XX','XX','OX','XX','--','OO','--','XX','XX','XX','XX','XX','XX','--','OO','XX','XX','XX','XX','OX','--','XX','OO','--','--','--'],
-  /*  6 熊本 和美   */ ['OO','XX','XX','XX','--','XX','XX','OO','XX','--','XX','--','XX','XX','OO','XX','XX','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','--','--','--'],
+  /*  6 熊本 和美   */ ['XX','XX','XX','XX','--','XX','XX','OO','XX','--','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','--','--','--'],
   /*  7 髙橋 洋子   */ ['XX','XX','XX','XX','--','XX','XX','XX','XX','--','OO','--','XX','XX','XX','OO','XX','XX','--','XX','OO','XX','XX','XX','OO','--','XX','XX','--','--','--'],
   /*  8 西島 紀子   */ ['OO','OO','OO','OO','--','OO','OO','XX','OO','--','OO','--','OO','OO','XX','OO','OO','OO','--','OO','OO','OO','OO','OO','OO','--','OO','OO','--','--','--'],
   /*  9 神宮司 智子 */ ['XX','XX','XX','XX','--','XX','XX','XX','XX','--','XX','--','XX','XX','XX','XX','XX','XX','--','OO','XX','XX','XX','XX','XX','--','XX','XX','--','--','--'],
@@ -1407,9 +1405,10 @@ const DEMO_SHIFTS = [
   /* 11 金澤 緑     */ ['XX','OO','XX','XX','--','XX','XX','XX','XX','--','XX','--','XX','XX','XX','OO','XX','XX','--','XX','XX','XX','.O','OO','XX','--','XX','XX','--','--','--'],
   /* 12 高橋 貴美枝 */ ['XX','XX','OX','XX','--','XX','OX','XX','OX','--','XX','--','XX','OX','XX','XX','OX','XX','--','XX','OX','OX','XX','XX','XX','--','XX','XX','--','--','--'],
   /* 13 櫻井 佐和子 */ ['XX','OO','OO','OO','--','XX','XX','XX','OO','--','XX','--','XX','OO','XX','XX','OO','XX','--','XX','XX','XX','OO','OO','XX','--','XX','XX','--','--','--'],
-  /* 14 島袋 公子   */ ['XO','XX','XX','XX','--','OO','XX','XX','XX','--','XO','--','OO','XO','XO','XX','XO','XX','--','OO','XX','XO','XX','XX','XO','--','OO','XX','--','--','--'],
+  /* 14 島袋 公子   */ ['XO','XX','XX','XX','--','OO','XX','XX','XX','--','XO','--','OO','XO','XO','XX','XO','XX','--','OO','XX','XO','XX','XX','XO','--','XX','XX','--','--','--'],
   /* 15 中山 琴美   */ ['OO','XX','XX','OX','--','OO','XX','XX','OO','--','XX','--','OO','XX','XX','OO','XO','OO','--','OO','OX','O.','OO','XX','XX','--','XX','XX','--','--','--'],
-  /* 16 柳川 たづ江 */ ['XX','XX','XX','XX','--','XX','XX','XX','XX','--','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','--','--','--']
+  /* 16 柳川 たづ江 */ ['XX','XX','XX','XX','--','XX','XX','XX','XX','--','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','--','--','--'],
+  /* 17 杉山 貴代子 */ ['XX','XX','XX','XX','--','XX','XX','XX','XX','--','XX','--','XX','XX','XX','XX','XX','XX','--','XX','XX','XX','XX','XX','XX','--','OO','XX','--','--','--']
 ];
 
 const DEMO_YEAR = 2026, DEMO_MONTH = 12; /* デモは2026年12月で固定（動作確認用の別データ） */
@@ -2645,7 +2644,11 @@ function autoAssignRun() {
     while (end < days && dayIsWork(si, end+1)) end++;
     const len = end - start + 1;
     if (strictRun(si)) {
-      /* 連勤制限の人：3日以上の連勤は不可。2日連続は両日とも終日のときだけ不可（半日が1日でもあればよい） */
+      /* 連勤制限の人：3日以上の連勤は不可。2日連続は両日とも終日のときだけ不可。終日どうしの中1日も不可 */
+      if (dFull) {
+        if (d > 2 && dayIsFull(si, d - 2) && !(isFixedDay(si, d - 2) && isFixedDay(si, d))) return false;
+        if (d <= days - 2 && dayIsFull(si, d + 2) && !(isFixedDay(si, d) && isFixedDay(si, d + 2))) return false;
+      }
       if (len <= 1) return true;
       if (len >= 3) return false;
       for (let x = start; x <= end; x++) {
@@ -3286,7 +3289,7 @@ function localSearchRepair(P) {
     for (let h=0; h<2; h++) {
       if (!slotNeed(d,h)) continue;
       const k = cnt[d][h];
-      if (k < req) c += (HARD*3)*(req-k); else if (k > req) c += (HARD*0.6)*(k-req);
+      if (k < req) c += (HARD*5)*(req-k); else if (k > req) c += (HARD*0.6)*(k-req);
     }
     if (dcnt[d] > dayMax) c += HARD*(dcnt[d]-dayMax); /* 1日の人数上限（4人）を超えた分 */
     return c;
@@ -3343,10 +3346,10 @@ function localSearchRepair(P) {
       }
     }
     c += runCost();
-    if (consolidatePhase && P.strictRun(si)) {
+    if (P.strictRun(si)) {
       for (let d=1; d<=days-2; d++) {
         const s0 = P.hols[d]?0:row[d], s2 = P.hols[d+2]?0:row[d+2];
-        if (s0===3 && s2===3 && !(P.fixedDay(si,d) && P.fixedDay(si,d+2))) c += 45;
+        if (s0===3 && s2===3 && !(P.fixedDay(si,d) && P.fixedDay(si,d+2))) c += HARD;
       }
     }
     if (sunN > 2) c += HARD*(sunN-2);
@@ -3376,6 +3379,12 @@ function localSearchRepair(P) {
       } else { if (runBad()) v++; run=0; runFull=false; runAllFull=true; runAllFx=true; }
     }
     if (runBad()) v++;
+    if (P.strictRun(si)) {
+      for (let d=1; d<=days-2; d++) {
+        const s0 = P.hols[d]?0:row[d], s2 = P.hols[d+2]?0:row[d+2];
+        if (s0===3 && s2===3 && !(P.fixedDay(si,d) && P.fixedDay(si,d+2))) v++;
+      }
+    }
     if (sunN>2) v++;
     if (oneC[si]) { let wd=0; for (let d=1; d<=days; d++) if (!P.hols[d] && row[d]) wd++; if (wd > 1) v++; }
     /* 確定分は本人の指定。自動で入れた分が、確定分を差し引いた上限を超えたら違反 */
@@ -3397,7 +3406,7 @@ function localSearchRepair(P) {
   const startShort = shortage();
   const startRows = cur.map(function(r){ return Int8Array.from(r); });
   let best = (startShort === 0) ? cur.map(function(r){ return Int8Array.from(r); }) : null;
-  let bestShort = startShort;
+  let bestShort = startShort, bestViol = violations(startRows);
   let nearBest = null, nearBestScore = startShort * 300 + violations(startRows) * 200;
 
   /* 動かせるマス（選べる状態が2つ以上あるもの） */
@@ -3667,7 +3676,7 @@ function localSearchRepair(P) {
           if (sh <= bestShort) {
             const rows = cur.map(function(x){ return Int8Array.from(x); });
             const vv = violations(rows);
-            if (vv === 0 && sh < bestShort) { bestShort = sh; best = rows; if (sh === 0) break; }
+            if (sh < bestShort || (sh === bestShort && vv < bestViol)) { bestShort = sh; bestViol = vv; best = rows; if (sh === 0 && vv === 0) break; }
             const sc = sh * 300 + vv * 200;
             if (sc < nearBestScore) { nearBestScore = sc; nearBest = rows; }
           }
