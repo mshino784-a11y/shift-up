@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.6.92</title>
+<title>シフト希望表 ver.6.94</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Hiragino Kaku Gothic ProN','Meiryo','Yu Gothic',sans-serif;background:#e8eaf0;color:#222;min-height:100vh;font-size:13px;}
@@ -311,7 +311,7 @@ body.home-mode .hdr-ym{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.6.92</h1>
+  <h1>シフト希望表 ver.6.94</h1>
   <div class="hdr-right">
     <button class="btn btn-dark" id="homeNavBtn" onclick="goHome()">ホーム</button>
     <span class="hdr-ym"><select id="yearSel"></select>年
@@ -1387,7 +1387,7 @@ const DEMO_NORUN = {'森 玲子':true,'佐藤 祐子':true,'浅野 ゆり子':tr
 /* デモの組み合わせ初期状態（画像のとおり） */
 const DEMO_CONFLICTS = [['森 玲子', '佐藤 祐子'], ['森 玲子', '椙山 真澄']];
 /* デモの確定日（終日）：画像のとおり */
-const DEMO_FIXED = { '加屋野 美紀': [7, 14, 22, 28], '椙山 真澄': [1, 11, 20, 28], '熊本 和美': [8], '髙橋 洋子': [11, 16, 21, 25], '神宮司 智子': [20], '金澤 緑': [2, 16], '櫻井 佐和子': [9, 14, 17, 23, 24], '島袋 公子': [6, 13, 20], '中山 琴美': [1, 9, 16, 18, 23] };
+const DEMO_FIXED = { '加屋野 美紀': [7, 14, 22, 28], '椙山 真澄': [1, 11, 20, 28], '熊本 和美': [8], '髙橋 洋子': [11, 16, 21, 25], '神宮司 智子': [20], '金澤 緑': [2, 16], '櫻井 佐和子': [9, 14, 17, 23, 24], '島袋 公子': [6, 13, 20], '篠　智子': [28], '中山 琴美': [1, 9, 16, 18, 23] };
 /* デモの半日確定（[日, 半日] の組。0=午前、1=午後） */
 const DEMO_FIXED_HALF = { '椙山 真澄': [[8, 0], [25, 0]], '高橋 貴美枝': [[3, 0], [7, 0], [9, 0], [14, 0], [17, 0], [21, 0], [22, 0]], '中山 琴美': [[4, 0], [17, 1]] };
 const DEMO_CAND = {};
@@ -3653,7 +3653,7 @@ function localSearchRepair(P) {
   })();
   const t0 = Date.now(), LIMIT_MS = 5000;
   const ROUNDS = 60, ITER = 60000;
-  for (let round=0; round<ROUNDS && bestShort>0 && (round<3 || Date.now()-t0 < LIMIT_MS); round++) {
+  for (let round=0; round<ROUNDS && (bestShort>0 || bestViol>0) && (round<3 || Date.now()-t0 < LIMIT_MS); round++) {
     const seedRows = best ? best : (nearBest && round % 2 === 1 ? nearBest : startRows);
     for (let si=0; si<n; si++) cur[si].set(seedRows[si]);
     if (round > 0 && !(nearBest && round % 2 === 1)) {
