@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.44</title>
+<title>シフト希望表 ver.7.45</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -40,7 +40,8 @@
  ・35点の区切りは縦横とも均等（写真ごとに歪み方が違うため）
  ・verは変更のたびに上げる（7.29の次に7.30〜7.34をファイル名だけで出したので、7.35で揃えた。「手で押し直す」は自動の位置が大きく違うとき用）
  ・保存済みの名簿は自動で削除しない。初期名簿はなし（最初は空）。名簿はそのブラウザの中にだけある
- ・7.44でデモと初期名簿を削除した。GitHubの変更履歴には古い版が残るので、リポジトリの作り直しを案内した
+ ・7.44でデモと初期名簿を削除し、GitHubのリポジトリ shift-up を作り直した
+ ・公開は index.html という名前にして上書きでアップする（版を上げるたびの作り直しは不要）
  ・ExcelJSとHiGHSは埋め込み済みでネット不要
  ・見本データは OMR_DATA（組み込み）。写真から追加するときは正しい記号を付けて足す（記号のマスだけ。名前の写る部分は入れない）
  ・写真読み取りは omr で始まる関数。ハイフンの判定は omrDash、空欄のつなぎは omrBridge、置き換えは omrFillDash
@@ -59,6 +60,7 @@
  ・赤点35個（横7×縦5、均等）を自動で置く。指のドラッグで直せる（触れた点の置き場所の名前を表示）。罫線への吸着、枠の確認画面、直したマスを覚える機能
  ・ボタンは「リセット」の下
 【画面・操作】
+ ・ホームの「作成月」の枠を整えた（月の選択を大きくして中央に、「シフト表へ」を下にそろえた）
  ・☆はルールを超えて入れない（週半日の上限だけは無視）。入れられないときはエラーを表示し、表は実行前のまま。厳密チェックは☆の日を候補日の中で選び直せる
  ・記号を写真と同じに変更（確定○、入りたい△。保存データは変わらない）
  ・色は確定＝緑、入りたい＝黄色、片方OK＝紫（画面とExcel出力）
@@ -404,9 +406,9 @@ body.home-mode .menuToggle{display:none;}
 @media (max-width:760px){.home-grid{grid-template-columns:1fr;}.home-title{font-size:1.35rem;}}
 .home-card{background:#fff;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:16px;}
 .home-card h2{font-size:.95rem;color:#2c3e6b;margin-bottom:12px;}
-.home-month{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:1.25rem;font-weight:800;color:#2c3e6b;}
-.home-month select{padding:10px 12px;border:2px solid #2c3e6b;border-radius:2px;font-size:1.15rem;font-weight:800;color:#2c3e6b;background:#fff;cursor:pointer;}
-.home-decide{width:100%;margin-top:16px;padding:12px;font-size:1.05rem;}
+.home-month{flex:1;display:flex;gap:10px;align-items:center;align-content:center;justify-content:center;flex-wrap:wrap;font-size:1.5rem;font-weight:800;color:#2c3e6b;}
+.home-month select{padding:14px 16px;border:2px solid #2c3e6b;border-radius:2px;font-size:1.5rem;font-weight:800;color:#2c3e6b;background:#fff;cursor:pointer;}
+.home-decide{width:100%;margin-top:16px;padding:16px;font-size:1.05rem;}
 .home-note{font-size:.78rem;color:#55555C;text-align:center;margin-top:12px;line-height:1.7;}
 .home-staff-row{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid #e8eaf2;}
 .home-staff-row:last-child{border-bottom:none;}
@@ -470,7 +472,7 @@ body.home-mode .menuToggle{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.44</h1>
+  <h1>シフト希望表 ver.7.45</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray" data-hist="undo" onclick="histStep(-1)" disabled>↶ 戻る</button>
