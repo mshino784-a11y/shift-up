@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.45</title>
+<title>シフト希望表 ver.7.47</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -32,7 +32,9 @@
  ・☆を外したら、付ける直前の状態（◐なら◐）に戻る
  ・変更する前に、この開発メモとルールを最初から全部読む
  ・拡大図は表に重ねない（どの線の点か分からなくなるため）
+ ・拡大図の十字線と枠は緑（写真の上の点と線は赤のまま）
  ・使う端末はiPadだけ（スマホは気にしなくてよい）
+ ・表の画面はページ全体を上下に動かさない（表の中だけスクロール）
 【注意点】
  ・週半日の人の☆は、上限の1枠分として数える（検算・厳密チェックも同じ）
  ・7.40と7.41はこのメモのルール4〜7が抜けていたので、7.42でまとめて反映した
@@ -51,6 +53,7 @@
 【ネットなしで使う】
  ・Excel出力と厳密チェックの部品をこのファイルに埋め込んだ
 【写真から取込】
+ ・拡大図の十字線と枠を赤から緑に変えた
  ・取込画面のボタンの間隔を広げた
  ・点を直すときの拡大図は写真に重ねず、横向きは右側、縦向きは写真の上に出す
  ・写真に赤点をつけるとき、青い選択が出ないようにした
@@ -60,6 +63,7 @@
  ・赤点35個（横7×縦5、均等）を自動で置く。指のドラッグで直せる（触れた点の置き場所の名前を表示）。罫線への吸着、枠の確認画面、直したマスを覚える機能
  ・ボタンは「リセット」の下
 【画面・操作】
+ ・表の画面が下にずれて空白が出ないようにした（画面の高さに合わせ、表の中だけスクロール）
  ・ホームの「作成月」の枠を整えた（月の選択を大きくして中央に、「シフト表へ」を下にそろえた）
  ・☆はルールを超えて入れない（週半日の上限だけは無視）。入れられないときはエラーを表示し、表は実行前のまま。厳密チェックは☆の日を候補日の中で選び直せる
  ・記号を写真と同じに変更（確定○、入りたい△。保存データは変わらない）
@@ -114,6 +118,7 @@
  ・名前横の🔒で、その人の行を入力不可にする
  ・目標日数（0.5刻み）、割当日数、それぞれの合計
  ・集計行：日ごとの出勤可能数／出勤人数、不足人数、◐と候補の数
+ ・表は画面の残りの高さに合わせる（ページ全体は動かず、表の中だけスクロール）
 
 【設定】
  ・休業日設定（日付をタップ）、備考編集（日付ごと／一括）
@@ -155,7 +160,7 @@
 <style>
 /* 写真取込の拡大図は写真に重ねない（横向き＝右側、縦向き＝写真の上） */
 #omrZoom{display:flex;gap:12px;align-items:center;margin:8px 0;}
-#omrZoom canvas{width:240px;height:180px;flex:none;border:2px solid #e00;background:#eee;}
+#omrZoom canvas{width:240px;height:180px;flex:none;border:2px solid #009c3b;background:#eee;}
 #omrZoom b{font-size:16px;line-height:1.6;white-space:pre-line;}
 @media (orientation:landscape){
   #omrStage{display:flex;align-items:flex-start;gap:12px;}
@@ -263,11 +268,16 @@ body.assigned td.s-target{text-align:center;font-size:.85rem;font-weight:700;}
 .leg-h{background:#ede3fa;color:#6b34a8;}
 
 
-.table-outer{overflow:auto;padding:0 0 24px;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 230px);}
+.table-outer{overflow:auto;padding:0 0 24px;-webkit-overflow-scrolling:touch;overscroll-behavior:none;}
+/* 表の画面はページ全体を動かさない。上の部品を除いた残りの高さを表にして、表の中だけをスクロールする */
+html:has(body:not(.home-mode)){overflow:hidden;overscroll-behavior:none;}
+body:not(.home-mode){display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden;}
+body:not(.home-mode)>header,body:not(.home-mode)>.toolbar,body:not(.home-mode)>.legend,body:not(.home-mode)>.scroll-hint{flex:none;}
+body:not(.home-mode)>.table-outer{flex:1;min-height:0;}
 .table-wrap{display:inline-block;min-width:100%;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);}
 table{border-collapse:separate;border-spacing:0;table-layout:fixed;}
 .scroll-hint{display:none;font-size:.72rem;color:#55555C;padding:0 14px;margin-top:-6px;margin-bottom:4px;}
-@media (max-width:760px){ .scroll-hint{display:block;} .table-outer{max-height:calc(100vh - 165px);} }
+@media (max-width:760px){ .scroll-hint{display:block;} }
 
 /* 見出し（日付・備考・午前午後の3行）をテーブル内スクロール時も上部に固定する。
    theadという要素自体にposition:stickyを付けるのはブラウザによって挙動が不安定なため、
@@ -472,7 +482,7 @@ body.home-mode .menuToggle{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.45</h1>
+  <h1>シフト希望表 ver.7.47</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray" data-hist="undo" onclick="histStep(-1)" disabled>↶ 戻る</button>
@@ -4655,7 +4665,7 @@ function openOmr(){
       q.forEach(p=>{const [x,y]=P(p);vx.beginPath();vx.arc(x,y,11,0,7);vx.stroke();vx.fillRect(x-3,y-3,6,6);});
       zx.clearRect(0,0,320,240);zt.textContent='点に触れると、ここに拡大図が出ます';
       if(drag){const p=q[drag.i];zx.drawImage(src,p[0]-80,p[1]-60,160,120,0,0,320,240);
-        zx.strokeStyle='#e00';zx.lineWidth=1;zx.beginPath();zx.moveTo(0,120);zx.lineTo(320,120);zx.moveTo(160,0);zx.lineTo(160,240);zx.stroke();
+        zx.strokeStyle='#009c3b';zx.lineWidth=2;zx.beginPath();zx.moveTo(0,120);zx.lineTo(320,120);zx.moveTo(160,0);zx.lineTo(160,240);zx.stroke();
         zt.textContent=names[drag.i].replace(' の交点','').split(' と ').join('\n');}
     };
     /* 置いた点は指でドラッグして直せる（指の動きの半分だけ動かして細かく合わせる） */
