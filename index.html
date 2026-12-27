@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.47</title>
+<title>シフト希望表 ver.7.50</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -35,7 +35,10 @@
  ・拡大図の十字線と枠は緑（写真の上の点と線は赤のまま）
  ・使う端末はiPadだけ（スマホは気にしなくてよい）
  ・表の画面はページ全体を上下に動かさない（表の中だけスクロール）
+  ・ホームは「シフト表へ」を上に寄せ、写真の記号ルールの説明ボタン（例つき）は「作成月」の枠の一番下。「各種ボタン」の説明ボタンと高さ・位置をそろえる（別の枠にするとバランスが悪い）。ボタンの上の見出しは「写真読み取り」、ボタン名にカッコ書きは付けない
+  ・ホームの4つのボタンは同じ高さにする
 【注意点】
+  ・読み取りルールを変えたら、説明画面（omrGuideModal）の文と例も直す
  ・週半日の人の☆は、上限の1枠分として数える（検算・厳密チェックも同じ）
  ・7.40と7.41はこのメモのルール4〜7が抜けていたので、7.42でまとめて反映した
  ・取り込み画面は user-select:none と touch-action で、iPhoneの青い選択を防いでいる
@@ -64,7 +67,9 @@
  ・ボタンは「リセット」の下
 【画面・操作】
  ・表の画面が下にずれて空白が出ないようにした（画面の高さに合わせ、表の中だけスクロール）
- ・ホームの「作成月」の枠を整えた（月の選択を大きくして中央に、「シフト表へ」を下にそろえた）
+ ・ホームの「作成月」の枠を整えた（月の選択は中央に、大きすぎない大きさ）。「シフト表へ」は月の選択のすぐ下に置いた
+  ・ホームの「作成月」の枠の下に「記号の読み取りルール（例つき）」のボタンと説明画面を追加（左の説明ボタンと高さ・位置をそろえた。見出しは「写真読み取り」）
+  ・ホームの4つのボタンの高さをそろえた
  ・☆はルールを超えて入れない（週半日の上限だけは無視）。入れられないときはエラーを表示し、表は実行前のまま。厳密チェックは☆の日を候補日の中で選び直せる
  ・記号を写真と同じに変更（確定○、入りたい△。保存データは変わらない）
  ・色は確定＝緑、入りたい＝黄色、片方OK＝紫（画面とExcel出力）
@@ -94,7 +99,7 @@
 ■ 機能一覧
 
 【ホーム】
- ・名簿、ルール・説明、作成月の選択（初期値は翌月）、シフト表へ移動
+ ・名簿、ルール・説明、作成月の選択（初期値は翌月）、シフト表へ移動、写真の記号の読み取りルール（例つき）
 
 【名簿】
  ・最初は空。名前を追加して作る（そのブラウザの中だけに保存）
@@ -477,12 +482,33 @@ body.home-mode .menuToggle{display:none;}
 #toolbarMain,#selGroup{flex-wrap:wrap;}
 /* 写真から取込のボタンの間隔 */
 #omrBox button{margin:8px 14px 8px 0;}
+/* ホーム：説明ボタン2つは枠の下端にそろえる */
+.home-grid > .home-card .home-month{flex:none;}
+.home-grid .home-decide{margin-bottom:16px;}
+.home-col .home-card:last-child .home-guide-btn,.home-omr-title{margin-top:auto;}
+/* ホームの4つのボタンは同じ高さ。年月の選択は少し小さめ */
+#homeView .home-grid .btn{height:52px;padding:0 12px;font-size:1.05rem;flex:none;}
+#homeView .home-month{font-size:1.2rem;}
+#homeView .home-month select{font-size:1.2rem;padding:8px 12px;}
+/* 記号の読み取りルール */
+.omr-guide{font-size:.9rem;line-height:1.7;color:#222;}
+.omr-guide p{margin:0 0 8px;}
+.omr-guide table{border-collapse:collapse;margin:4px 0 12px;}
+.omr-guide th,.omr-guide td{border:1px solid #8a8fa3;padding:4px 10px;text-align:center;min-width:42px;}
+.omr-guide th{background:#eef0f7;color:#2c3e6b;font-size:.82rem;}
+.omr-map td:last-child{text-align:left;}
+.omr-ex b{display:block;color:#2c3e6b;}
+.omr-ex th{width:64px;}
+.omr-ex td{font-weight:700;font-size:1.05rem;}
+.omr-ex td.hol{background:#d9d9de;}
+.omr-ex td.ng{background:#ff8a80;}
+.omr-chip{display:inline-block;padding:0 10px;border:1px solid #8a8fa3;}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.47</h1>
+  <h1>シフト希望表 ver.7.50</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray" data-hist="undo" onclick="histStep(-1)" disabled>↶ 戻る</button>
@@ -518,6 +544,8 @@ body.home-mode .menuToggle{display:none;}
         <select id="homeMonthSel"></select>月
       </div>
       <button class="btn btn-dark home-decide" onclick="goToTable()">シフト表へ</button>
+      <h2 class="home-omr-title">写真読み取り</h2>
+      <button class="btn btn-dark home-guide-btn" onclick="openOmrGuide()">記号の読み取りルール</button>
     </div>
   </div>
 </div>
@@ -659,6 +687,40 @@ body.home-mode .menuToggle{display:none;}
 </div>
 
 <!-- 各種ボタン・制限の説明モーダル -->
+<div class="modal-bg" id="omrGuideModal" onclick="if(event.target===this)closeOmrGuide()">
+  <div class="modal guide-modal">
+    <h3>写真から取込：記号の読み取りルール</h3>
+    <div class="guide-list omr-guide">
+      <div class="guide-section-title">① 記号はこう変わる</div>
+      <table class="omr-map">
+        <tr><th>紙</th><th>取り込み後</th></tr>
+        <tr><td>○</td><td>○（確定）</td></tr>
+        <tr><td>△</td><td>△（入りたい）</td></tr>
+        <tr><td>×</td><td>×</td></tr>
+        <tr><td>☆</td><td>☆（1日選択）</td></tr>
+        <tr><td>○/○</td><td>◐（片方OK。日曜は○確定）</td></tr>
+        <tr><td>空欄</td><td>×</td></tr>
+      </table>
+      <div class="guide-section-title">② 斜線のマス</div>
+      <p>左上が午前、右下が午後です。書いていない側は×になります。</p>
+      <p>例：左上○・右下△ → 午前○・午後△<br>例：左上○だけ → 午前○・午後×<br>日曜は1枠なので、○、△、×の順に優先します（△/○ → ○）。</p>
+      <div class="guide-section-title">③ ハイフン（-）</div>
+      <p>2マス以上続いて両側が同じ記号なら、その記号になります。それ以外は×です（月の最初や最後で片側に記号がないときも×）。</p>
+      <div class="omr-ex"><b>2マス以上・両側が同じ → その記号</b><table><tr><th>紙</th><td>△</td><td>-</td><td>-</td><td>△</td></tr><tr><th>取込後</th><td>△</td><td>△</td><td>△</td><td>△</td></tr></table></div>
+<div class="omr-ex"><b>1マスだけ → ×</b><table><tr><th>紙</th><td>△</td><td>-</td><td>△</td></tr><tr><th>取込後</th><td>△</td><td class="ng">×</td><td>△</td></tr></table></div>
+<div class="omr-ex"><b>両側の記号が違う → ×</b><table><tr><th>紙</th><td>○</td><td>-</td><td>-</td><td>△</td></tr><tr><th>取込後</th><td>○</td><td class="ng">×</td><td class="ng">×</td><td>△</td></tr></table></div>
+<div class="omr-ex"><b>はさまれた空欄もハイフン扱い</b><table><tr><th>紙</th><td>○</td><td>-</td><td></td><td>-</td><td>○</td></tr><tr><th>取込後</th><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td></tr></table></div>
+<div class="omr-ex"><b>休業日はまたいで数える（2マス）</b><table><tr><th>紙</th><td>△</td><td>-</td><td class="hol">休</td><td>-</td><td>△</td></tr><tr><th>取込後</th><td>△</td><td>△</td><td class="hol">休</td><td>△</td><td>△</td></tr></table></div>
+<div class="omr-ex"><b>休業日はマス数に入れない（1マス）</b><table><tr><th>紙</th><td>△</td><td>-</td><td class="hol">休</td><td>△</td></tr><tr><th>取込後</th><td>△</td><td class="ng">×</td><td class="hol">休</td><td>△</td></tr></table></div>
+      <div class="guide-section-title">④ 休業日</div>
+      <p>「休業日設定」した日と、全員が空欄の日が休業日です。休みの日に誰かのハイフンがあると「全員が空欄」にならないので、取り込む前に「休業日設定」をしておくと確実です。</p>
+      <div class="guide-section-title">⑤ 確認画面の色</div>
+      <p><span class="omr-chip" style="background:#ff8a80">赤</span> ×になるハイフン<br><span class="omr-chip" style="background:#ffe680">黄</span> 読み取りに自信がないマス<br>違うマスは、下の欄で選び直してから「反映する」を押します。</p>
+    </div>
+    <div class="modal-btns"><button class="btn btn-dark" onclick="closeOmrGuide()">閉じる</button></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="guideModal" onclick="if(event.target===this)closeGuideModal()">
   <div class="modal guide-modal">
     <h3>各種ボタン・自動割り当ての説明</h3>
@@ -2485,6 +2547,8 @@ function openAllNotes() {
 }
 function closeAllNotes() { document.getElementById('allModal').classList.remove('open'); rebuild(); }
 function openGuideModal() { document.getElementById('guideModal').classList.add('open'); }
+function openOmrGuide() { document.getElementById('omrGuideModal').classList.add('open'); }
+function closeOmrGuide() { document.getElementById('omrGuideModal').classList.remove('open'); }
 function closeGuideModal() { document.getElementById('guideModal').classList.remove('open'); }
 
 /* ── 自動割り当て ── */
@@ -4409,7 +4473,7 @@ async function strictFinish(){
 document.addEventListener('keydown',function(e){
   if(isImeKey(e))return;
   if(e.key==='Enter'&&document.getElementById('noteModal').classList.contains('open'))saveNote();
-  if(e.key==='Escape'){closeNoteModal();closeAllNotes();closeGuideModal();closeConfirm();}
+  if(e.key==='Escape'){closeNoteModal();closeAllNotes();closeGuideModal();closeOmrGuide();closeConfirm();}
 });
 
 /* ── PC幅に戻った時、モバイル用の開閉状態をリセット ── */
