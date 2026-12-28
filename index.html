@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.51</title>
+<title>シフト希望表 ver.7.55</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -38,6 +38,10 @@
   ・ホームは「シフト表へ」を上に寄せ、写真の記号ルールの説明ボタン（例つき）は「作成月」の枠の一番下。「各種ボタン」の説明ボタンと高さ・位置をそろえる（別の枠にするとバランスが悪い）。ボタンの上の見出しは「写真読み取り」、ボタン名にカッコ書きは付けない
   ・ホームの4つのボタンは同じ高さにする
   ・アイコンは絵文字や外部素材を使わず、HTML内のSVG線画（class ic、24px、線幅2.2、丸い端と角、aria-hidden）。ボタンは btn-ic、JSでの書き換えは innerHTML
+ ・開いた最初は「ソフト一覧」。シフト作成はその中の1ソフト。デザインは今のものに合わせる
+ ・ソフトを増やすときは appList() に1行足す（別のHTMLは同じフォルダに置く）
+ ・希望表テンプレート：名簿は名前だけシフト作成と共通。休み・備考は保存せずその場限り。休業日設定とは連動しない
+ ・テンプレートは元のExcel出力と同じ形のA4横。備考は改行して2行まで
 【注意点】
   ・読み取りルールを変えたら、説明画面（omrGuideModal）の文と例も直す
  ・週半日の人の☆は、上限の1枠分として数える（検算・厳密チェックも同じ）
@@ -52,6 +56,13 @@
  ・見本データは OMR_DATA（組み込み）。写真から追加するときは正しい記号を付けて足す（記号のマスだけ。名前の写る部分は入れない）
  ・写真読み取りは omr で始まる関数。ハイフンの判定は omrDash、空欄のつなぎは omrBridge、置き換えは omrFillDash
  ・ハイフン判定は形（横長でマスの中央寄り）で見ている。実際の写真での調整はまだ
+
+ ・テンプレートは読み取りのため、名前欄を日付の列より、備考の行を名簿の行より1.6倍を超えて大きくする
+ ・テンプレートで人を削除すると、シフト作成の全ての月のシフトも削除される
+ ・テンプレートの画面表示・印刷・写真読み取りは実機で未確認
+ ・ver 7.51のまま2回変更して渡し、このメモのルールが抜けていたので、7.53でまとめて反映した
+
+ ・変更したら、渡す前にブラウザで全画面を開いてエラーがないか確認する（7.53は未確認のまま渡してエラーになった）
 
 ■ 変更履歴
 【ネットなしで使う】
@@ -81,8 +92,15 @@
  ・「割り当て前に戻す」を廃止し、「戻る／進む」を「ホーム」の左に配置（使えないときは暗く表示）。写真から取込・自動割り当ても取り消せる
  ・自動割り当て後は表をさわれないように変更（セルの微調整と目標日数の変更は廃止、🔒は非表示）
 【出力】
+ ・Excel出力の日曜の日付・曜日を赤から黒に
  ・Excel出力／前後を比較を紙の希望表の形・A4横に（前後比較は1ページ目＝後、2ページ目＝前）
+【希望表テンプレート】
+ ・休みの日と備考は保存しないようにした
+ ・写真読み取り用の紙を作るソフトを追加（印刷・Excel出力）
+【ソフト一覧】
+ ・最初の画面としてソフト一覧を追加
 【不具合の修正】
+ ・希望表テンプレートを開くとエラーで何も出ない
  ・◐の人が終日にされる、☆が割り当て後に残る、☆を外すと直前の状態に戻らない
  ・写真取込の日曜の斜線で○が消える
  ・名簿の設定を変えると、割り当て済みの出勤が消える
@@ -99,6 +117,14 @@
  ・公開しても個人の情報が出ないように、初期名簿、デモ、コメント内の名字を削除
 
 ■ 機能一覧
+
+【ソフト一覧】
+ ・起動時に表示。シフト作成、希望表テンプレートを開く
+
+【希望表テンプレート】
+ ・年月（初期値は翌月）、名簿（名前の追加・削除・並び替え）、休みの日、備考（2行まで、縦書き）
+ ・休みの日と備考は保存しない（ソフト一覧から開き直すと消える）
+ ・A4横のプレビュー、印刷、Excel出力。休みの日は灰色
 
 【ホーム】
  ・名簿、ルール・説明、作成月の選択（初期値は翌月）、シフト表へ移動、写真の記号の読み取りルール（例つき）
@@ -159,7 +185,7 @@
 【保存・その他】
  ・ブラウザ内（localStorage）に自動保存。月ごとは sft_年_月、
    名簿などは sft_staff_v2、sft_pace_v1、sft_nohalf_v1、sft_tol_v1、
-   sft_norun_v1、sft_conflict_v1、sft_click_mode
+   sft_norun_v1、sft_conflict_v1、sft_click_mode（テンプレートの休み・備考は保存しない）
  ・保存できないときは画面上部に「保存できていません」と表示
  ・スマホではツールバーを「☰ メニュー」で開閉
 ════════════════════════════════════════════
@@ -419,6 +445,24 @@ td.cnt-off{background:#bfbdbd!important;}
 /* ── ホーム画面 ── */
 body.home-mode .hdr-ym{display:none;}
 body.home-mode .menuToggle{display:none;}
+#portalNavBtn{background:#f0f4ff;color:#1e2d50;border:1.5px solid #9db4e8;}
+#portalNavBtn:hover{background:#fff;opacity:1;}
+body.portal-mode .hdr-right,body.shift-home #homeNavBtn,body:not(.home-mode) #portalNavBtn{display:none;}
+body.portal-mode header{min-height:50px;}
+.portal-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;}
+.portal-grid .home-card{width:290px;max-width:100%;display:flex;flex-direction:column;}
+.portal-grid .home-note{flex:1;margin:0 0 14px;text-align:left;}
+.portal-grid .btn{width:100%;height:52px;font-size:1.05rem;}
+body.tpl-mode #homeNavBtn,#printArea{display:none;}
+.tpl-days{max-height:420px;overflow-y:auto;}
+.tpl-day{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #e8eaf2;}
+.tpl-day b{width:58px;color:#2c3e6b;}
+.tpl-day label{white-space:nowrap;}
+.tpl-day textarea{flex:1;min-width:0;padding:4px 6px;border:1.5px solid #76767f;border-radius:2px;font:inherit;font-size:16px;resize:none;}
+#tplView .home-card{margin-bottom:18px;}
+#tplPreview svg{display:block;width:100%;height:auto;background:#fff;border:1px solid #d0d4e0;margin-bottom:12px;}
+@page{size:A4 landscape;margin:0;}
+@media print{body.tpl-mode{background:#fff;min-height:0;}body.tpl-mode>*{display:none !important;}body.tpl-mode>#printArea{display:block !important;}#printArea svg{display:block;width:99%;height:auto;}}
 .home-view{max-width:920px;margin:0 auto;padding:22px 16px 40px;}
 .home-title{text-align:center;font-size:1.6rem;font-weight:800;color:#2c3e6b;margin:6px 0 18px;letter-spacing:.06em;}
 .home-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:stretch;}
@@ -515,12 +559,13 @@ body.home-mode .menuToggle{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.51</h1>
+  <h1>シフト希望表 ver.7.55</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray btn-ic" data-hist="undo" onclick="histStep(-1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
       <button class="btn btn-gray btn-ic" data-hist="redo" onclick="histStep(1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9.5a5.5 5.5 0 0 0 0 11H13"/></svg>進む</button>
-      <button class="btn btn-dark btn-ic" id="homeNavBtn" onclick="goHome()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-5.5h5V20"/></svg>ホーム</button>
+      <button class="btn btn-dark btn-ic" id="portalNavBtn" onclick="showPortal()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>ソフト一覧</button>
+<button class="btn btn-dark btn-ic" id="homeNavBtn" onclick="goHome()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-5.5h5V20"/></svg>ホーム</button>
     </span>
     <span class="hdr-ym"><select id="yearSel"></select>年
     <select id="monthSel"></select>月</span>
@@ -530,7 +575,23 @@ body.home-mode .menuToggle{display:none;}
   </div>
 </header>
 
-<div class="home-view" id="homeView">
+<div class="home-view" id="portalView">
+<div class="home-title">ソフト一覧</div>
+<div class="portal-grid" id="portalGrid"></div>
+</div>
+
+<div class="home-view" id="tplView" style="display:none;">
+<div class="home-title">希望表テンプレート</div>
+<div class="home-card"><h2>作成月</h2><div class="home-month"><select id="tplY" onchange="tplLoad()"></select>年<select id="tplM" onchange="tplLoad()"></select>月</div></div>
+<div class="home-card"><h2>名簿（名前はシフト作成と共通）</h2><div id="tplStaff"></div>
+<div class="home-add"><input id="tplName" placeholder="名前を入力"><button class="btn btn-dark" onclick="tplAddStaff()">追加</button></div></div>
+<div class="home-card"><h2>休みの日・備考</h2><div class="tpl-days" id="tplDays"></div></div>
+<div class="home-card"><h2>プレビュー（A4横）</h2><div id="tplPreview"></div>
+<button class="btn btn-dark home-decide" onclick="tplPrint()">印刷する</button>
+<button class="btn btn-dark home-decide" onclick="tplExcel()">Excelで出力</button></div>
+</div>
+
+<div class="home-view" id="homeView" style="display:none;">
   <div class="home-title" id="homeTitle">シフト作成</div>
   <div class="home-grid">
     <div class="home-col">
@@ -1379,7 +1440,7 @@ function setTableVisible(visible) {
   document.querySelector('.table-outer').style.display = disp;
 }
 function showHome() {
-  currentView = 'home';
+  currentView = 'home'; setViewClass();
   document.body.classList.add('home-mode');
   document.getElementById('homeView').style.display = 'block';
   document.getElementById('rosterView').style.display = 'none';
@@ -1389,7 +1450,7 @@ function showHome() {
   window.scrollTo(0,0);
 }
 function showRoster() {
-  currentView = 'roster';
+  currentView = 'roster'; setViewClass();
   document.body.classList.add('home-mode');
   document.getElementById('homeView').style.display = 'none';
   document.getElementById('rosterView').style.display = 'block';
@@ -1397,6 +1458,195 @@ function showRoster() {
   renderHomeStaff();
   window.scrollTo(0,0);
 }
+/* ── 希望表テンプレート ── 名簿の名前だけシフト作成と共通。休みと備考は保存しない（その場限り） */
+let tplMem = {};
+let tplData = { h:{}, n:{} };
+const tplYM = () => [+document.getElementById('tplY').value, +document.getElementById('tplM').value];
+const tplKey = () => 'tpl_' + tplYM().join('_');
+function showTpl() {
+  currentView = 'tpl'; setViewClass();
+  document.body.classList.add('home-mode');
+  ['homeView','rosterView'].forEach(id => document.getElementById(id).style.display = 'none');
+  setTableVisible(false);
+  const y = document.getElementById('tplY'), m = document.getElementById('tplM');
+  if (!y.options.length) [['Y','Year'],['M','Month']].forEach(([k,name]) => {
+    const from = document.getElementById('home'+name+'Sel'), to = document.getElementById('tpl'+k);
+    to.innerHTML = from.innerHTML; to.value = from.value;
+  });
+  tplMem = {};
+  tplLoad();
+}
+function tplLoad() {
+  tplData = tplMem[tplKey()] = tplMem[tplKey()] || { h:{}, n:{} };
+  const [y,m] = tplYM(), box = document.getElementById('tplDays');
+  box.textContent = '';
+  for (let d=1; d<=daysIn(y,m); d++) {
+    const row = document.createElement('div');
+    row.className = 'tpl-day';
+    row.innerHTML = '<b></b><label><input type="checkbox">休み</label><textarea rows="2" placeholder="備考（2行まで）"></textarea>';
+    row.querySelector('b').textContent = d + '（' + WD[dow(y,m,d)] + '）';
+    const c = row.querySelector('input'), t = row.querySelector('textarea');
+    c.checked = !!tplData.h[d]; t.value = tplData.n[d] || '';
+    c.onchange = () => { tplData.h[d] = c.checked; tplRender(); };
+    t.oninput = () => {
+      const lines = t.value.split('\n');
+      if (lines.length > 2) t.value = lines.slice(0,2).join('\n');
+      tplData.n[d] = t.value; tplRender();
+    };
+    box.appendChild(row);
+  }
+  tplRender();
+}
+function tplAddStaff() {
+  const inp = document.getElementById('tplName'), name = inp.value.trim();
+  if (!name || staffList.indexOf(name) !== -1) { showToast(name ? 'すでに登録されています' : '名前を入力してください'); return; }
+  staffList.push(name); saveStaff(); inp.value = ''; renderHomeStaff();
+}
+function tplRender() {
+  const list = document.getElementById('tplStaff');
+  list.textContent = '';
+  staffList.forEach((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'home-staff-row';
+    const s = document.createElement('span');
+    s.className = 'home-staff-name'; s.textContent = (i+1) + '. ' + name; row.appendChild(s);
+    [['<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>', () => moveStaff(i,-1)], ['<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>', () => moveStaff(i,1)], ['削除', () => deleteHomeStaff(i)]].forEach(([label, fn]) => {
+      const b = document.createElement('button');
+      b.className = label === '削除' ? 'btn btn-gray' : 'mv-btn btn-ic'; b.innerHTML = label; b.onclick = fn; row.appendChild(b);
+    });
+    list.appendChild(row);
+  });
+  document.getElementById('tplPreview').innerHTML = tplSvg();
+}
+/* A4横（297×210mm）の紙。写真読み取りできるよう、名前欄と備考欄は他のマスより大きくする */
+function tplSvg() {
+  const [y,m] = tplYM(), days = daysIn(y,m), n = staffList.length;
+  const x0 = 8, x1 = 15, x2 = 47, w = (289-x2)/days, top = 19, noteTop = top+12, t0 = top+46;
+  const rh = Math.min(10, 137/Math.max(n,1)), bottom = t0 + rh*n;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const text = (x,y,s,size,more='') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" ${more}>${esc(String(s))}</text>`;
+  const line = (a,b,c,d) => `<path d="M${a} ${b}L${c} ${d}" stroke="#000" stroke-width=".25"/>`;
+  let o = '', t = '';
+  for (let d=1; d<=days; d++) {
+    const x = x2 + w*(d-1), cx = x + w/2;
+    if (tplData.h[d]) o += `<rect x="${x}" y="${top}" width="${w}" height="${bottom-top}" fill="#D0CECE"/>`;
+    t += text(cx, top+3, d, 3.4) + text(cx, top+9, WD[dow(y,m,d)], 3.4);
+    const cols = (tplData.n[d]||'').split('\n').map(s => [...s]);
+    cols.forEach((chars, k) => {
+      const px = cols.length > 1 && cols[1].length ? cx + (k ? -1 : 1)*w*.23 : cx;
+      const size = Math.min(3, w*.42, 32/Math.max(chars.length,1));
+      chars.forEach((ch, i) => {
+        const py = noteTop + 17 + (i - (chars.length-1)/2)*size*1.05;
+        t += text(px, py, ch, size, /[ー－\-〜～（）()「」…]/.test(ch) ? `transform="rotate(90 ${px} ${py})"` : '');
+      });
+    });
+  }
+  [top, top+6, noteTop, t0].forEach(v => o += line(x0,v,289,v));
+  [x0, x2, 289].forEach(v => o += line(v,top,v,bottom));
+  for (let d=1; d<days; d++) o += line(x2+w*d, top, x2+w*d, bottom);
+  o += line(x1,top,x1,bottom);
+  staffList.forEach((name, i) => {
+    const cy = t0 + rh*i + rh/2;
+    o += line(x0, t0+rh*(i+1), 289, t0+rh*(i+1));
+    t += text((x0+x1)/2, cy, i+1, Math.min(3, rh*.5)) + text((x1+x2)/2, cy, name, Math.min(3.8, rh*.6, 30/[...name].length));
+  });
+  t += text(x2+w*6, 13, y+'年', 4) + `<text x="${x2+w*13}" y="15" font-size="5.5" text-anchor="middle" text-decoration="underline">${m}月シフト希望表</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" font-family="Meiryo,'Hiragino Kaku Gothic ProN',sans-serif" font-weight="700" fill="#000">${o}${t}</svg>`;
+}
+function tplPrint() {
+  if (!staffList.length) { showToast('名簿に名前を追加してください'); return; }
+  let area = document.getElementById('printArea');
+  if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
+  area.innerHTML = tplSvg();
+  window.print();
+}
+async function tplExcel() {
+  if (!staffList.length) { showToast('名簿に名前を追加してください'); return; }
+  const [y,m] = tplYM(), days = daysIn(y,m), wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet(y+'年'+m+'月', { views:[{ showGridLines:false }] });
+  ws.pageSetup = { paperSize:9, orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:1, horizontalCentered:true,
+    margins:{ left:.3, right:.3, top:.3, bottom:.3, header:0, footer:0 } };
+  const width = mm => (mm*3.78-5)/7, pt = mm => mm*2.835;
+  [7, 32, ...Array(days).fill(242/days)].forEach((mm,i) => ws.getColumn(i+1).width = width(mm));
+  const thin = { style:'thin', color:{ argb:'FF000000' } };
+  const put = (r,c,v,size,hol,box=true) => {
+    const cell = ws.getCell(r,c);
+    cell.value = v; cell.font = { name:'Meiryo', size, bold:true };
+    cell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+    if (box) cell.border = { top:thin, bottom:thin, left:thin, right:thin };
+    if (hol) cell.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFD0CECE' } };
+    return cell;
+  };
+  ws.mergeCells(1,7,1,10); put(1,7,y+'年',12,false,false);
+  ws.mergeCells(1,12,1,19); put(1,12,m+'月シフト希望表',16,false,false).font = { name:'Meiryo', size:16, bold:true, underline:true };
+  [11,6,6,34].forEach((mm,i) => ws.getRow(i+1).height = pt(mm));
+  [2,3,4].forEach(r => { put(r,1,'',9); put(r,2,'',9); });
+  for (let d=1; d<=days; d++) {
+    const hol = tplData.h[d];
+    put(2,d+2,d,9,hol); put(3,d+2,WD[dow(y,m,d)],9,hol);
+    /* 縦書き：1文字ずつ改行。2行のときは右が1行目 */
+    const [a,b=[]] = (tplData.n[d]||'').replace(/[ー－〜～]/g,'｜').split('\n').map(s => [...s]);
+    const len = Math.max(a.length, b.length);
+    const v = Array.from({length:len}, (_,i) => b.length ? (b[i]||'　') + (a[i]||'　') : a[i]).join('\n');
+    put(4,d+2,v,Math.max(5, Math.min(8, Math.floor(70/Math.max(len,1)))),hol);
+  }
+  staffList.forEach((name,i) => {
+    const r = i+5;
+    ws.getRow(r).height = pt(Math.min(10, 137/staffList.length));
+    put(r,1,i+1,9); put(r,2,name,11);
+    for (let d=1; d<=days; d++) put(r,d+2,'',11,tplData.h[d]);
+  });
+  downloadBlob(new Blob([await wb.xlsx.writeBuffer()]), 'シフト希望表テンプレート_'+y+'年'+m+'月.xlsx');
+}
+
+/* ── ソフト一覧（最初のページ） ── */
+function appList() {
+  return [
+    { name:'シフト作成', desc:'希望表の入力と自動割り当て', open:showHome },
+    { name:'希望表テンプレート', desc:'写真読み取り用の紙を作って印刷', open:showTpl },
+    /* ソフトを増やすときは、ここに1行足す（別のHTMLは同じフォルダに置く）
+    { name:'ソフト名', desc:'説明', url:'ファイル名.html' }, */
+  ];
+}
+function setViewClass() {
+  const portal = currentView === 'portal';
+  const h1 = document.querySelector('header h1');
+  if (!h1.dataset.shift) h1.dataset.shift = h1.textContent;
+  h1.textContent = portal ? 'メニュー' : currentView === 'tpl' ? '希望表テンプレート' : h1.dataset.shift;
+  document.getElementById('tplView').style.display = currentView === 'tpl' ? 'block' : 'none';
+  document.body.classList.toggle('tpl-mode', currentView === 'tpl');
+  document.getElementById('portalView').style.display = portal ? 'block' : 'none';
+  document.body.classList.toggle('portal-mode', portal);
+  document.body.classList.toggle('shift-home', currentView === 'home');
+}
+function renderPortal() {
+  const grid = document.getElementById('portalGrid');
+  grid.textContent = '';
+  appList().forEach(app => {
+    const card = document.createElement('div');
+    card.className = 'home-card';
+    const add = (tag, cls, text) => {
+      const el = document.createElement(tag);
+      el.className = cls; el.textContent = text; card.appendChild(el); return el;
+    };
+    add('h2', '', app.name);
+    add('div', 'home-note', app.desc);
+    add('button', 'btn btn-dark', '開く').onclick = () => {
+      if (app.url) location.href = app.url; else { app.open(); window.scrollTo(0,0); }
+    };
+    grid.appendChild(card);
+  });
+}
+function showPortal() {
+  currentView = 'portal'; setViewClass();
+  document.body.classList.add('home-mode');
+  document.getElementById('homeView').style.display = 'none';
+  document.getElementById('rosterView').style.display = 'none';
+  setTableVisible(false);
+  renderPortal();
+  window.scrollTo(0,0);
+}
+
 /* ホームへ */
 function goHome() {
   /* 設定を開いたままホームへ戻らない（次に表を開いたとき設定が残らないように） */
@@ -1405,7 +1655,7 @@ function goHome() {
   showHome();
 }
 function showTableView() {
-  currentView = 'table';
+  currentView = 'table'; setViewClass();
   document.body.classList.remove('home-mode');
   document.getElementById('homeView').style.display = 'none';
   document.getElementById('rosterView').style.display = 'none';
@@ -1424,6 +1674,7 @@ function goToTable() {
 
 /* ホームの人リストを描画する */
 function renderHomeStaff() {
+  if (currentView === 'tpl') tplRender();
   const list = document.getElementById('homeStaffList');
   const cnt = document.getElementById('homeStaffCount');
   const cnt2 = document.getElementById('rosterStaffCount');
@@ -1969,7 +2220,7 @@ function init() {
   loadMonth(defY, defM);
   initDat();
   renderHomeStaff();
-  showHome();
+  showPortal();
 }
 
 /* ── テーブル構築 ── */
@@ -4116,7 +4367,7 @@ async function exportXLSX(withBefore) {
       ws.mergeCells(ROW_NOTE, c, ROW_NOTE, c+1);
       const isHol = !!tdat.hols[d];
       const isSat = dow(y,m,d)===6;
-      const hdrColor = isHol ? 'FF555555' : (dow(y,m,d)===0 ? 'FFC0392B' : (isSat ? 'FF1E3F7A' : 'FF222222'));
+      const hdrColor = isHol ? 'FF555555' : (dow(y,m,d)===0 ? 'FF222222' : (isSat ? 'FF1E3F7A' : 'FF222222'));
       const hdrFill = isHol ? HOL_FILL : (isSat ? SAT_FILL : null);
       const dCell = ws.getCell(ROW_DAY, c);
       dCell.value = d; dCell.alignment = center;
