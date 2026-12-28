@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.57</title>
+<title>シフト希望表 ver.7.58</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -65,6 +65,8 @@
 
  ・変更したら、渡す前にブラウザで全画面を開いてエラーがないか確認する（7.53は未確認のまま渡してエラーになった）
 
+ ・厳密チェックがiPadで失敗した（7.57）。同じ入力はPCのChromiumでは成功し、原因は未特定。7.58の画面に出るエラー内容で調べる
+
  ・iPadの印刷は@pageを使わず独自の余白が付くので、テンプレートは表の形を変えず、全体を幅84%に縮めて中央に置く
 
 ■ 変更履歴
@@ -103,6 +105,7 @@
 【ソフト一覧】
  ・最初の画面としてソフト一覧を追加
 【不具合の修正】
+ ・厳密チェックが失敗したら部品を作り直し、事前の簡略化なしで1回やり直す。失敗の段階とエラー内容を画面に出す（iPadでの効果は未確認）
  ・テンプレートの印刷がiPadで2枚に分かれる
  ・希望表テンプレートを開くとエラーで何も出ない
  ・◐の人が終日にされる、☆が割り当て後に残る、☆を外すと直前の状態に戻らない
@@ -171,7 +174,7 @@
  ・連勤は基本2日まで（3連勤は全て半日のときのみ）。日曜は月2回まで
  ・終日のみ、連勤制限、組み合わせの指定を反映
  ・半日はなるべく終日にまとめ、週の偏りをならす
- ・不足や違反が残るときは厳密チェック（HiGHS）を行い、結果を表示
+ ・不足や違反が残るときは厳密チェック（HiGHS）を行い、結果を表示（失敗時は1回やり直し、エラー内容を表示）
  ・確定（本人指定）の分は、一部の制限の対象外
 
 【割り当て後】
@@ -563,7 +566,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.57</h1>
+  <h1>シフト希望表 ver.7.58</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray btn-ic" data-hist="undo" onclick="histStep(-1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
@@ -2829,7 +2832,9 @@ function autoAssign() {
       const key=lsKey(getY(),getM()), before=JSON.stringify(getDat());
       autoAssignRun();
       const err=await strictFinish();
-      if(err){ store[key]=JSON.parse(before); save(); rebuild(); starError(err); }
+      if(err){ store[key]=JSON.parse(before); save(); rebuild();
+        if(err==='failed') document.getElementById('confirmMsg').textContent=document.getElementById('confirmMsg').textContent.replace('表は通常の割り当てのままです。','表は実行前のままです。');
+        else starError(err); }
     } finally { histBusy=false; histCommit(); if (ov) ov.classList.remove('on'); }
   }, false);
 }
@@ -4656,15 +4661,24 @@ function exModel(P,maxShort){
   return 'Minimize\n obj: '+sum(maxShort===undefined?shorts:obj.concat(shorts.map(s=>[1000,s[1]])))+
     '\nSubject To\n'+C.join('\n')+'\nBinary\n '+[...bin].join('\n ')+'\nEnd\n';
 }
-async function exSolve(P,maxShort,sec){
+async function exSolve(P,maxShort,sec,extra){
+  let stage='部品の読み込み';
+  try{
   const hs=await loadHighs();
-  const r=await hs.solve(exModel(P,maxShort),{time_limit:sec,mip_rel_gap:0});
+  stage='式の作成'; const lp=exModel(P,maxShort);
+  stage='計算'; const r=await hs.solve(lp,Object.assign({time_limit:sec,mip_rel_gap:0},extra));
+  stage='結果の確認';
   const a=P.p.map(()=>new Array(P.days+1).fill(0));
   for(const name in r.Columns){
     const k=/^x(\d+)_(\d+)_(\d)$/.exec(name); if(!k||r.Columns[name].Primal<0.5) continue;
     const i=+k[1],d=+k[2]; a[i][d]|=exFull(P,i,d)?3:1<<+k[3];
   }
   return {optimal:r.Status==='Optimal', infeasible:r.Status==='Infeasible', a, valid:exVerify(P,a)};
+  }catch(e){
+    highsP=null; /* 失敗した部品は使い回さず、次は作り直す */
+    const text=e&&e.message?(e.name||'Error')+': '+e.message:String(e);
+    throw new Error(stage+'／'+text.slice(0,200));
+  }
 }
 /* 週の偏りならし：各人の日数・枠ごとの人数・ルールを保ったまま、多い週の出勤を少ない週へ移す
    （1人で移せないときは、別の人と2日を交換する） */
@@ -4712,23 +4726,33 @@ async function strictFinish(){
   const must1=starFail.length>0;
   if(starFail.some(f=>f.hol)) return 'none';
   if(curOk&&!curShort.length&&!must1){ evenCur(); return; }
-  let first;
+  let first, retried='', opt={};
   try{ first=await exSolve(P,undefined,90); }
-  catch(e){ if(must1) return 'unknown'; evenCur(); openAlert('厳密チェックができませんでした','チェック用の部品を読み込めないか、計算に失敗しました（ファイルを開き直してください）。\n不足枠が本当に埋められないかは未確認です。'); return; }
+  catch(e1){
+    /* 部品を作り直し、計算の進め方（事前の簡略化なし）を変えてもう一度 */
+    retried=e1.message; opt={presolve:'off'};
+    try{ first=await exSolve(P,undefined,90,opt); }
+    catch(e2){
+      if(!must1) evenCur();
+      openAlert('厳密チェックができませんでした','2回試しましたが失敗しました。表は通常の割り当てのままです。\n不足枠が本当に埋められないかは未確認です。\nこの画面を撮って送ってください。\n\n1回目：'+retried+'\n2回目：'+e2.message);
+      return must1?'failed':undefined;
+    }
+  }
+  const note=retried?'\n\n（1回目は失敗し、やり直しで完了しました）\n'+retried:'';
   if(first.infeasible&&P.p.some(q=>q.one)) return 'none';
   if(!first.valid){ if(must1) return 'unknown'; evenCur(); openAlert('厳密チェックは未完了です','時間内に答えを確定できませんでした。表は通常の割り当てのままです。'); return; }
   const min=exShort(P,first.a).reduce((s,x)=>s+x.need,0);
   let best=first.a;
-  try{ const second=await exSolve(P,min,20); if(second.valid&&exShort(P,second.a).reduce((s,x)=>s+x.need,0)<=min) best=second.a; }catch(e){}
+  try{ const second=await exSolve(P,min,20,opt); if(second.valid&&exShort(P,second.a).reduce((s,x)=>s+x.need,0)<=min) best=second.a; }catch(e){}
   balanceWeeks(P,best);
   exApply(dat,P,best);
   showToast('厳密チェックの結果を反映しました（不足'+exShort(P,best).length+'か所）');
   const list=exShort(P,best).map(x=>{ let can=0; P.p.forEach(q=>{ if(q.ok[x.d]&(1<<x.h)) can++; });
     return getM()+'/'+x.d+'('+WD[dow(P.y,P.m,x.d)]+') '+(P.sun(x.d)?'終日':x.h?'午後':'午前')+'：あと'+x.need+'人（×でない人'+can+'人）'; });
-  if(!list.length) openAlert('すべて埋まりました','条件を守ったまま、全部の枠を埋める組み方が見つかりました。');
+  if(!list.length) openAlert('すべて埋まりました','条件を守ったまま、全部の枠を埋める組み方が見つかりました。'+note);
   else openAlert(first.optimal?'埋められない枠があります（確認済み）':'不足があります（未確定）',
     (first.optimal?'条件を守る限り、どう組んでも不足は合計'+min+'人分より減らせません。\n（どの枠が空くかは、組み方によって変わることがあります）':'時間内に調べ切れませんでした。不足はもっと減らせる可能性があります。')+
-    '\n\n'+list.slice(0,12).join('\n')+(list.length>12?'\nほか'+(list.length-12)+'枠':''));
+    '\n\n'+list.slice(0,12).join('\n')+(list.length>12?'\nほか'+(list.length-12)+'枠':'')+note);
 }
 
 /* ── キーボード ── */
