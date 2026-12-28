@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.59</title>
+<title>シフト希望表 ver.7.61</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -44,6 +44,8 @@
  ・テンプレートは元のExcel出力と同じ形のA4横。備考は改行して2行まで
  ・印刷で収まらないときは表を平たくせず、縦横の比率を保ったまま全体を縮める
 【注意点】
+  ・7.61の要望：「割り当て前に戻す」の場所は「自動割り当て」の横
+  ・7.60の要望：割り当て前に戻すのは専用ボタン（「戻る」は1手ずつの取り消し）。設定中に目標日数を変えられるようにする
   ・読み取りルールを変えたら、説明画面（omrGuideModal）の文と例も直す
  ・週半日の人の☆は、上限の1枠分として数える（検算・厳密チェックも同じ）
  ・7.40と7.41はこのメモのルール4〜7が抜けていたので、7.42でまとめて反映した
@@ -95,7 +97,9 @@
  ・読みにくかった文字色と入力欄の枠を濃くした（色分けの種類は同じ）
  ・凡例から「どちらでも」の欄を外した
  ・空欄は入力できないようにした（「空欄」ボタンを廃止）
- ・「割り当て前に戻す」を廃止し、「戻る／進む」を「ホーム」の左に配置（使えないときは暗く表示）。写真から取込・自動割り当ても取り消せる
+ ・「戻る／進む」を「ホーム」の左に配置（使えないときは暗く表示）。写真から取込も取り消せる
+ ・「割り当て前に戻す」ボタン（「設定」内の「自動割り当て」の右、割り当て後だけ表示）
+ ・「設定」を開いている間は、割り当ての前後とも目標日数を変えられる
  ・自動割り当て後は表をさわれないように変更（セルの微調整と目標日数の変更は廃止、🔒は非表示）
 【出力】
  ・Excel出力の日曜の日付・曜日を赤から黒に
@@ -167,7 +171,7 @@
  ・必要人数（初期値3。保存されないので開き直すと3に戻る）
  ・リセット（表示中の月の入力を消去。目標日数は残る）
  ・Excel出力／前後を比較（A4横。前後比較は後・前の2ページ）
- ・自動割り当て（取り消しは上の「戻る」。開き直した後も可）
+ ・自動割り当て（取り消しは「割り当て前に戻す」。開き直した後も可）
 
 【自動割り当ての主なルール】
  ・×には入れない。○と1日選択の確定日は固定
@@ -180,7 +184,7 @@
  ・確定（本人指定）の分は、一部の制限の対象外
 
 【割り当て後】
- ・出勤の○だけが残る。表はさわれない（スクロールは可）。直すときは上の「戻る」
+ ・出勤の○だけが残る。表はさわれない（スクロールと、設定中の目標日数の変更は可）。直すときは「割り当て前に戻す」
  ・🔒は非表示（ロック設定は残り、戻すと再表示）
  ・入力モードと複数選択は非表示。休業日設定と必要人数は変更不可
  ・名簿の設定を後から変えても、割り当て済みの出勤は変わらない
@@ -269,6 +273,9 @@ body.settings-open #mainTable .row-lock-btn{pointer-events:auto;} /* 設定中�
 body.settings-open.hol-mode #tHead tr:first-child th{pointer-events:auto;}
 /* 自動割り当て後は表をさわれないようにする（スクロールはできる） */
 body.assigned #mainTable{pointer-events:none;}
+/* 設定中は目標日数だけ変えられる（割り当て後も） */
+body.settings-open #mainTable td.s-target input{pointer-events:auto;}
+body.assigned:not(.settings-open) td.s-target input{border-color:transparent;}
 body.assigned td.s-target{text-align:center;font-size:.85rem;font-weight:700;}
 /* 1日選択モードの候補日（☆）と確定日 */
 .hc.one-cand,.hc.one-cand[data-s]{background:#c9ecfb!important;color:#0a648c!important;font-weight:700;}
@@ -568,7 +575,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.59</h1>
+  <h1>シフト希望表 ver.7.61</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray btn-ic" data-hist="undo" onclick="histStep(-1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
@@ -715,6 +722,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
       <div class="tgroup">
         <span class="tgroup-label">自動化</span>
         <button class="btn btn-dark" id="autoAssignBtn" onclick="autoAssign()">自動割り当て</button>
+      <button class="btn btn-gray" id="revertBtn" onclick="undoAssign()" style="display:none">割り当て前に戻す</button>
       </div>
     </div>
   </div>
@@ -1342,7 +1350,7 @@ function save() { saveMonth(getY(),getM()); }
 /* ── 一個戻る・一個進む（表示中の月だけ。ホームや名簿に移っても残る。月を変えるとリセット） ── */
 let histKey='', histLast='', histUndo=[], histRedo=[], histBusy=false;
 function histButtons(){
-  const d=store[histKey], canBack=histUndo.length>0 || !!(d && d.assigned && d.beforeAssign);
+  const canBack=histUndo.length>0;
   document.querySelectorAll('[data-hist="undo"]').forEach(function(b){ b.disabled=!canBack; });
   document.querySelectorAll('[data-hist="redo"]').forEach(function(b){ b.disabled=!histRedo.length; });
 }
@@ -1368,7 +1376,7 @@ function histMap(fn){
 function histStep(dir){
   const from=dir<0?histUndo:histRedo, to=dir<0?histRedo:histUndo;
   if(lsKey(getY(),getM())!==histKey) return;
-  if(!from.length){ if(dir<0) undoAssign(); return; }
+  if(!from.length) return;
   to.push(histLast);
   store[histKey]=JSON.parse(from.pop());
   histBusy=true; save(); histBusy=false;
@@ -2517,7 +2525,7 @@ function buildBody(y,m,days) {
     inp.type='number'; inp.min=0; inp.max=days; inp.step=0.5;
     inp.value=dat.targets[si]!==''&&dat.targets[si]!==undefined?dat.targets[si]:'';
     inp.placeholder='日';
-     /* 自動割り当て後は目標日数を変更できない（行ロック中でも目標日数は変更可） */
+     /* 割り当て後は「設定」を開いている間だけ変更できる（行ロック中でも可） */
     inp.addEventListener('change',function(){
       const raw = inp.value.trim();
       const prev = (dat.targets[si] !== '' && dat.targets[si] !== undefined) ? dat.targets[si] : '';
@@ -2546,7 +2554,7 @@ function buildBody(y,m,days) {
       inp.blur(); /* ここで値が確定する */
       if (next && !inp.dataset.bad) { next.focus(); next.select(); }
     });
-    if (dat.assigned) tgt.textContent=inp.value; else tgt.appendChild(inp);
+    tgt.appendChild(inp);
     tr.appendChild(tgt);
     body.appendChild(tr);
   });
@@ -2825,7 +2833,7 @@ function assignSig(dat) { return JSON.stringify([dat.shifts, dat.half]); }
 /* 自動割り当て（ボタンから呼ばれる）：確認 → 「計算中…」を表示 → 一拍置いてから計算を始める
    （表示が描かれる前に計算で画面が固まらないようにするため） */
 function autoAssign() {
-  openConfirm('自動割り当て', '自動割り当てを実行します。\n×は守り、人数が足りない枠だけを埋めます。\n実行後は×・◐・選ばれなかった△が消え、出勤日の○だけが残ります（上の「戻る」で戻せます）。\nよろしいですか？', '実行する', async function() {
+  openConfirm('自動割り当て', '自動割り当てを実行します。\n×は守り、人数が足りない枠だけを埋めます。\n実行後は×・◐・選ばれなかった△が消え、出勤日の○だけが残ります（「割り当て前に戻す」で戻せます）。\nよろしいですか？', '実行する', async function() {
     const ov = document.getElementById('calcOverlay');
     if (ov) ov.classList.add('on');
     await new Promise(function(r){ setTimeout(r, 80); }); /* 「計算中…」が描かれてから計算する */
@@ -4223,17 +4231,16 @@ function restoreBeforeAssign(dat) {
   return true;
 }
 
-/* 履歴がないときの「戻る」：自動割り当て前の状態に戻す */
+/* 「割り当て前に戻す」ボタン */
 function undoAssign() {
   const dat = getDat();
   if (!dat.assigned || !dat.beforeAssign) return;
   const edited = dat.beforeAssign.afterSig !== assignSig(dat);
-  openConfirm('戻る', '自動割り当てを行う前の状態に戻します。'+(edited?'\n割り当て後に行った編集も失われます。':'')+'\nよろしいですか？', '戻す', function() {
+  openConfirm('割り当て前に戻す', '自動割り当てを行う前の状態に戻します。'+(edited?'\n割り当て後に行った編集も失われます。':'')+'\nよろしいですか？', '戻す', function() {
     restoreBeforeAssign(dat);
     delete dat.beforeAssign;
     initDat();
-    histBusy=true; save(); histBusy=false;
-    histRedo.push(histLast); histLast=JSON.stringify(store[histKey]); /* 「進む」でやり直せる */
+    save(); /* 履歴に残るので「戻る」で割り当て後に戻れる */
     rebuild();
     showToast('自動割り当て前の状態に戻しました');
   }, true);
@@ -4241,10 +4248,11 @@ function undoAssign() {
 
 /* 自動割り当て後の画面状態：入力モードと選択・編集の欄を隠し、休業日設定・必要人数・
    自動割り当てボタンをさわれなくする。表全体もさわれなくし（目標日数は文字表示）、ロック表示は外す。
-   「戻る」で割り当て前に戻すとすべて元に戻る */
+   「割り当て前に戻す」ですべて元に戻る */
 function updateAssignUI() {
   const assigned = !!getDat().assigned;
   document.body.classList.toggle('assigned', assigned);
+  document.getElementById('revertBtn').style.display = assigned && getDat().beforeAssign ? '' : 'none';
   const mg = document.getElementById('modeGroup');
   const ms = document.getElementById('modeSep');
   if (mg) mg.style.display = assigned ? 'none' : '';
@@ -4977,7 +4985,7 @@ function omrLearn(res,cells){
 }
 function omrText(v){if(v==='o,o')return '○/○=◐';return v.includes(',')?v.split(',').map(s=>s?OMR_LABEL[s]:'×').join('/'):OMR_LABEL[v];}
 function openOmr(){
-  if(getDat().assigned){openAlert('写真から取込','上の「戻る」で割り当て前に戻してから取り込んでください。');return;}
+  if(getDat().assigned){openAlert('写真から取込','「割り当て前に戻す」を押してから取り込んでください。');return;}
   if(!staffList.length){openAlert('写真から取込','先に名簿を登録してください。');return;}
   initDat();
   const y=getY(),m=getM(),cols=daysIn(y,m),rows=staffList.length;
