@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.63</title>
+<title>シフト希望表 ver.7.65</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -29,9 +29,11 @@
 
 【埋める案（7.63）】
  ・要望：不足が残るとき、どこを変えれば埋まるかを5案ほど（複数の変更も可）。基本は○確定→△、場合により目標日数を増やす（1人+2日まで）
- ・×・◐・☆・名簿の設定・必要人数・各ルールは変えない。×が原因の枠は「×でない人が◯人」と表示するだけ
+ ・7.65：出勤ペース上限の超過も案に入れる（週か月ごとに+1日まで。今回の割り当てだけで名簿は変えない）。順番は○だけ→目標→上限
+ ・×・◐・☆・名簿の設定・必要人数・ほかのルールは変えない。×が原因の枠は「×でない人が◯人」と表示するだけ
  ・式は厳密チェック exModel に R を足して共用（R なしは従来と同じ）。関数は sg で始まる。除外（お願いしない人・日）は保存しない
  ・本物の埋め込みHiGHSとiPadでは未確認
+ ・7.64：案の計算は全部で1分まで（時間切れは「減らせない」と出さない）。出勤ペースに「週3日まで」を追加
 
 【画面・操作の決めごと】
  ・表の画面はページ全体を上下に動かさない（表の中だけスクロール）
@@ -75,7 +77,7 @@
 【ホーム】名簿、ルール・説明、作成月の選択（初期値は翌月）、シフト表へ移動、写真の記号の読み取りルール（例つき）
 【名簿】
  ・最初は空。人の追加、削除（全ての月のシフトも削除）、↑↓で並び替え
- ・出勤ペース上限：通常／週半日／週1日／週2日／月1日／月2日（週は日〜土）。設定した人の△は「候補」になる
+ ・出勤ペース上限：通常／週半日／週1日／週2日／週3日／月1日／月2日（週は日〜土）。設定した人の△は「候補」になる
  ・終日のみ：半日勤務を割り当てない
  ・目標の許容幅：厳守／±0.5／±1（未設定は±1）
  ・連勤制限：3連勤、終日の2連勤、終日どうしの中1日を入れない
@@ -105,7 +107,7 @@
  ・終日のみ、連勤制限、組み合わせの指定を反映
  ・半日はなるべく終日にまとめ、週の偏りをならす
  ・不足や違反が残るときは厳密チェック（HiGHS）を行い、結果を表示
- ・不足が残る場合「埋める案を見る」：○→△（必要なら目標日数増）の案を最大5つ。選んで反映でき、「戻る」で戻せる
+ ・不足が残る場合「埋める案を見る」：○→△（必要なら目標日数増、出勤ペース上限+1日）の案を最大5つ。選んで反映でき、「戻る」で戻せる
  ・確定（本人指定）の分は、一部の制限の対象外
 【割り当て後】
  ・出勤の○だけが残る。表はさわれない（スクロールと、設定中の目標日数の変更は可）。直すときは「割り当て前に戻す」
@@ -491,7 +493,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.63</h1>
+  <h1>シフト希望表 ver.7.65</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray btn-ic" data-hist="undo" onclick="histStep(-1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
@@ -793,7 +795,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
         <li><strong>基本的な連勤制限：</strong>連勤制限がオフの人でも、3日連続勤務はすべて半日のときのみとし、終日を含む3連勤や4連勤以上は入れません。</li>
         <li><strong>日曜の回数制限：</strong>日曜日の出勤は1人につき月2回までに抑えます（※確定○の日曜を除く）。</li>
         <li><strong>半日の集約と週バランス：</strong>不足枠を埋めたあと、各種制限と目標日数の範囲を保ったまま、半日勤務をなるべく終日1日にまとめ、各週の出勤回数が偏らないようバランスよく配分します。</li>
-        <li><strong>埋める案：</strong>不足が残るときは「埋める案を見る」で、確定○を△にする（必要なら目標日数を増やす）と埋まる組み方を最大5つ確認できます。</li>
+        <li><strong>埋める案：</strong>不足が残るときは「埋める案を見る」で、確定○を△にする（必要なら目標日数を増やす・出勤ペース上限を+1日まで超える）と埋まる組み方を最大5つ確認できます。</li>
       </ul>
     </div>
     <div class="modal-btns">
@@ -1051,6 +1053,7 @@ const PACES = {
   'w05': { label:'週半日まで', unit:'week',  cap:1 },  /* 半日×1 */
   'w1':  { label:'週1日まで',  unit:'week',  cap:2 },  /* 半日×2（＝1日 or 半日×2日） */
   'w2':  { label:'週2日まで',  unit:'week',  cap:4 },  /* 半日×4（＝2日 or 半日×4日 など） */
+  'w3':  { label:'週3日まで',  unit:'week',  cap:6 },  /* 半日×6 */
   'm1':  { label:'月1日まで',  unit:'month', cap:2 },  /* 半日×2 */
   'm2':  { label:'月2日まで',  unit:'month', cap:4 }   /* 半日×4（＝2日 or 半日×4日 など） */
 };
@@ -4507,7 +4510,7 @@ function exVerify(P,a){
         run=0; full=false; allFull=true; free=false;
       }
     }
-    if(q.cap) for(const k in per) if(per[k]>Math.max(q.cap,perM[k])) return false;
+    if(q.cap) for(const k in per) if(per[k]>Math.max(q.cap+((q.ex&&q.ex[k])||0),perM[k])) return false;
     if(all>Math.max(q.tcap,allM)||sun>2||(q.one&&q.cand.some((c,d)=>c&&!P.hols[d])&&q.cand.filter((c,d)=>c&&a[i][d]).length!==1)) return false;
     if(q.strict) for(let d=1;d+2<=P.days;d++) if(a[i][d]===3&&a[i][d+2]===3&&!(q.must[d]===3&&q.must[d+2]===3)) return false;
   }
@@ -4571,7 +4574,11 @@ function exModel(P,maxShort,R){
       if(W[i][d]) obj.push([2,W[i][d]]);
     }
     const all=Array.from({length:P.days},(_,k)=>k+1);
-    if(q.cap) for(const k in per) cap(per[k], freeVars(i,all.filter(d=>(q.unit==='month'?0:weekIdx(P.y,P.m,d))==k),[0,1]), q.cap, perM[k]);
+    if(q.cap) for(const k in per){
+      const ps=[];
+      if(R&&R.pace&&R.pace.has(i+'_'+k)) [1,2].forEach(n=>{ const p='p'+i+'_'+k+'_'+n; bin.add(p); ps.push([-1,p]); if(n>1) add([[1,p],[-1,'p'+i+'_'+k+'_1']],'<=',0); });
+      cap(per[k].concat(ps), freeVars(i,all.filter(d=>(q.unit==='month'?0:weekIdx(P.y,P.m,d))==k),[0,1]), q.cap, perM[k]);
+    }
     if(isFinite(q.tcap)){
       const ups=[];
       if(R&&R.up.has(i)) for(let k=1;k<=4;k++){ const e='e'+i+'_'+k; bin.add(e); ups.push([-1,e]); if(k>1) add([[1,e],[-1,'e'+i+'_'+(k-1)]],'<=',0); }
@@ -4627,6 +4634,7 @@ function exModel(P,maxShort,R){
       if(W[i][d]) goal.push([2,W[i][d]]);
     }
     R.up.forEach(i=>{ if(isFinite(P.p[i].tcap)) for(let k=1;k<=4;k++) goal.push([1500+(k===1&&R.used.has('t'+i)?500:0),'e'+i+'_'+k]); });
+    if(R.pace) R.pace.forEach(key=>{ if(bin.has('p'+key+'_1')) goal.push([1600+(R.used.has('p'+key.split('_')[0])?500:0),'p'+key+'_1'],[200,'p'+key+'_2']); });
     R.cuts.forEach(c=>{ const vs=c.filter(v=>bin.has(v)); add(vs.map(v=>[1,v]),'<=',c.length-1); });
   }
   return 'Minimize\n obj: '+sum(goal)+
@@ -4728,7 +4736,7 @@ async function strictFinish(){
 }
 
 /* ── 埋める案：○確定を△にする（足りなければ目標日数も増やす）と埋まる組み方を最大5つ出す ── */
-const SG={key:'',noP:new Set(),noD:new Set(),noT:new Set(),list:[],msg:'',note:[],run:0};
+const SG={key:'',noP:new Set(),noD:new Set(),noT:new Set(),noW:new Set(),list:[],msg:'',note:[],run:0};
 const sgHalf=s=>s===3?'終日':s===1?'午前':'午後';
 const sgEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function sgShortNow(){
@@ -4739,31 +4747,59 @@ function sgShortNow(){
 }
 function sgOpen(){
   const key=lsKey(getY(),getM());
-  if(SG.key!==key){ SG.key=key; SG.noP.clear(); SG.noD.clear(); SG.noT.clear(); }
+  if(SG.key!==key){ SG.key=key; SG.noP.clear(); SG.noD.clear(); SG.noT.clear(); SG.noW.clear(); }
   document.getElementById('sgModal').classList.add('open'); sgRun();
 }
 function sgClose(){ SG.run++; document.getElementById('sgModal').classList.remove('open'); }
-async function sgSolve(P,maxShort,R){
+async function sgSolve(P,maxShort,R,sec){
   const lp=exModel(P,maxShort,R); let r;
   for(let t=0;;t++){
-    try{ r=(await loadHighs()).solve(lp,Object.assign({time_limit:20,mip_rel_gap:0,mip_abs_gap:100},t?{presolve:'off'}:{})); r=await r; break; }
+    try{ r=await (await loadHighs()).solve(lp,Object.assign({time_limit:Math.max(0.1,sec),mip_rel_gap:0},t?{presolve:'off'}:{})); break; }
     catch(e){ highsP=null; if(t) throw e; }
   }
-  if(r.Status==='Infeasible') return null;
   const a=P.p.map(()=>new Array(P.days+1).fill(0));
-  for(const name in r.Columns){ const k=/^x(\d+)_(\d+)_(\d)$/.exec(name); if(k&&r.Columns[name].Primal>0.5) a[+k[1]][+k[2]]|=exFull(P,+k[1],+k[2])?3:1<<+k[3]; }
-  return a;
+  if(r.Status!=='Infeasible') for(const name in r.Columns){ const k=/^x(\d+)_(\d+)_(\d)$/.exec(name); if(k&&r.Columns[name].Primal>0.5) a[+k[1]][+k[2]]|=exFull(P,+k[1],+k[2])?3:1<<+k[3]; }
+  return {a, none:r.Status==='Infeasible', done:r.Status==='Optimal'||r.Status==='Infeasible'};
+}
+const sgShortOf=(P,a)=>exShort(P,a).reduce((t,x)=>t+x.need,0);
+/* 解がルールどおりか確かめて、変える所を返す（だめなら null） */
+function sgCheck(P,a,R,max){
+  const P2=Object.assign({},P,{p:P.p.map(q=>Object.assign({},q,{must:q.must.slice(),ex:{}}))}), items=[], add=[], pace=[];
+  P.p.forEach((q,i)=>{
+    let halves=0, fixed=0;
+    for(let d=1;d<=P.days;d++){
+      let bits=0; [0,1].forEach(h=>{ if(R.soft.has(i+'_'+d+'_'+h)&&!((a[i][d]>>h)&1)) bits|=1<<h; });
+      if(bits){ items.push({i,d,bits}); P2.p[i].must[d]&=~bits; }
+      halves+=exBits[a[i][d]]; fixed+=exBits[P2.p[i].must[d]];
+    }
+    const n=isFinite(q.tcap)?Math.max(0,halves-Math.max(q.tcap,fixed)):0;
+    if(n){ add.push({i,n}); P2.p[i].tcap+=n; }
+    if(q.cap){ const per={}, perM={};
+      for(let d=1;d<=P.days;d++){ const k=q.unit==='month'?0:weekIdx(P.y,P.m,d), v=a[i][d];
+        if(v) per[k]=(per[k]||0)+(q.one&&q.cand[d]&&q.cap===1?1:exBits[v]); perM[k]=(perM[k]||0)+exBits[P2.p[i].must[d]||0]; }
+      for(const k in per){ const x=per[k]-Math.max(q.cap,perM[k]); if(x>0){ pace.push({i,k:+k,n:x}); P2.p[i].ex[k]=x; } }
+    }
+  });
+  if(pace.some(x=>x.n>2||!(R.pace&&R.pace.has(x.i+'_'+x.k)))) return null;
+  if(add.some(x=>x.n>4||!R.up.has(x.i))||!exVerify(P2,a)||sgShortOf(P,a)>max) return null;
+  return {items,add,pace};
+}
+/* 時間切れの解は、外さなくてよい○を戻してから使う */
+function sgTrim(P,a,R,max){
+  R.soft.forEach(key=>{ const [i,d,h]=key.split('_').map(Number); if((a[i][d]>>h)&1) return;
+    const old=a[i][d]; a[i][d]|=exFull(P,i,d)?3:1<<h; if(!sgCheck(P,a,R,max)) a[i][d]=old; });
 }
 async function sgRun(){
   const token=++SG.run, tick=()=>new Promise(r=>setTimeout(r,80));
-  const live=()=>token===SG.run;
-  SG.list=[]; SG.note=[]; SG.msg='計算中…'; sgRender(); await tick();
+  const live=()=>token===SG.run, end=Date.now()+60000, left=()=>(end-Date.now())/1000; /* 計算は全部で1分まで */
+  SG.list=[]; SG.note=[]; SG.msg='計算中…（最大1分）'; sgRender(); await tick();
   try{
-    const dat=getDat(), P=exData(), soft=new Set(), up=new Set();
+    const dat=getDat(), P=exData(), soft=new Set(), up=new Set(), pace=new Set();
     const cur=P.p.map((q,i)=>Array.from({length:P.days+1},(_,d)=>d&&!dat.hols[d]?(isFirm(dat,i,d,0)?1:0)|(isFirm(dat,i,d,1)?2:0):0));
     P.p.forEach((q,i)=>{
       if(SG.noP.has(i)) return;
       if(isFinite(q.tcap)&&!SG.noT.has(i)) up.add(i);
+      if(q.cap) for(let d=1;d<=P.days;d++){ const k=i+'_'+(q.unit==='month'?0:weekIdx(P.y,P.m,d)); if(!SG.noW.has(k)) pace.add(k); }
       for(let d=1;d<=P.days;d++){ const fh=fixedHalves(dat,i,d);
         if(dat.hols[d]||SG.noD.has(i+'_'+d)||!(fh[0]||fh[1])) continue;
         [0,1].forEach(h=>{ if((q.must[d]&(1<<h))&&(fh[h]||exFull(P,i,d))) soft.add(i+'_'+d+'_'+h); }); }
@@ -4772,36 +4808,28 @@ async function sgRun(){
       for(let h=0;h<(P.sun(d)?1:2);h++){ const c=P.p.filter(q=>q.ok[d]&(1<<h)).length;
         if(c<P.req) SG.note.push(d+'日'+(P.sun(d)?'終日':sgHalf(1<<h))+'：×でない人が'+c+'人'); } }
     const now=sgShortNow(), used=new Set(), cuts=[];
-    const best=await sgSolve(P,undefined,{soft,up});
+    const best=await sgSolve(P,undefined,{soft,up,pace},Math.min(45,left()));
     if(!live()) return;
-    const min=best?exShort(P,best).reduce((t,x)=>t+x.need,0):now;
-    if(min>=now){ SG.msg='○や目標日数を変えても、不足（'+now+'人分）は減らせません。'; sgRender(); return; }
-    for(const ups of [new Set(), up]){
-      while(SG.list.length<5){
-        SG.msg='案'+(SG.list.length+1)+'/5を計算中…'; sgRender(); await tick();
+    const found=!best.none&&sgCheck(P,best.a,{soft,up,pace},Infinity);
+    const min=found?sgShortOf(P,best.a):now, sure=best.done;
+    if(min>=now){ SG.msg=sure?'○や目標日数を変えても、不足（'+now+'人分）は減らせません。':'時間内に調べきれませんでした。減らせないとは限りません。'; sgRender(); return; }
+    for(const [ups,pc] of [[new Set(),new Set()],[up,new Set()],[up,pace]]){ /* ○だけ→目標→週の上限の順 */
+      while(SG.list.length<5&&left()>1){
+        SG.msg='案'+(SG.list.length+1)+'/5を計算中…（あと'+Math.ceil(left())+'秒まで）'; sgRender(); await tick();
         if(!live()) return;
-        const a=await sgSolve(P,min,{soft,up:ups,cur,used,cuts});
+        const R={soft,up:ups,pace:pc,cur,used,cuts}, res=await sgSolve(P,min,R,left());
         if(!live()) return;
-        if(!a||exShort(P,a).reduce((t,x)=>t+x.need,0)>min) break;
-        const items=[], add=[], P2=Object.assign({},P,{p:P.p.map(q=>Object.assign({},q,{must:q.must.slice()}))});
-        P.p.forEach((q,i)=>{
-          let halves=0, fixed=0;
-          for(let d=1;d<=P.days;d++){
-            let bits=0; [0,1].forEach(h=>{ if(soft.has(i+'_'+d+'_'+h)&&!((a[i][d]>>h)&1)) bits|=1<<h; });
-            if(bits){ items.push({i,d,bits}); P2.p[i].must[d]&=~bits; }
-            halves+=exBits[a[i][d]]; fixed+=exBits[P2.p[i].must[d]];
-          }
-          const n=isFinite(q.tcap)?Math.max(0,halves-Math.max(q.tcap,fixed)):0;
-          if(n){ add.push({i,n}); P2.p[i].tcap+=n; }
-        });
-        if(!exVerify(P2,a)) break;
-        SG.list.push({items,add,a,cur,P,short:min});
-        if(!items.length&&!add.length) break;
+        if(res.none||!sgCheck(P,res.a,R,min)) break;
+        if(!res.done) sgTrim(P,res.a,R,min);
+        const {items,add,pace:over}=sgCheck(P,res.a,R,min);
+        SG.list.push({items,add,over,a:res.a,cur,P,short:min});
+        if(!items.length&&!add.length&&!over.length) break;
+        over.forEach(x=>used.add('p'+x.i));
         items.forEach(x=>used.add(x.i+'_'+x.d)); add.forEach(x=>used.add('t'+x.i));
-        cuts.push(items.map(x=>'y'+x.i+'_'+x.d).concat(add.map(x=>'e'+x.i+'_1')));
+        cuts.push(items.map(x=>'y'+x.i+'_'+x.d).concat(add.map(x=>'e'+x.i+'_1'), over.map(x=>'p'+x.i+'_'+x.k+'_1')));
       }
     }
-    SG.msg=SG.list.length?(min?'全部は埋まりません。不足を'+now+'→'+min+'人分に減らす案です。':'全部の枠が埋まる案です（'+SG.list.length+'件）。'):'時間内に案が見つかりませんでした。';
+    SG.msg=SG.list.length?(min?(sure?'全部は埋まりません。':'時間内の結果です。')+'不足を'+now+'→'+min+'人分に減らす案です。':'全部の枠が埋まる案です（'+SG.list.length+'件）。'):'時間内に案が見つかりませんでした。減らせないとは限りません。';
   }catch(e){ if(!live()) return; SG.msg='計算できませんでした：'+String(e&&e.message||e).slice(0,150); }
   sgRender();
 }
@@ -4813,7 +4841,10 @@ function sgRender(){
     h+='<div style="border:1px solid #ccd;border-radius:8px;padding:10px;margin:10px 0"><b>案'+(k+1)+'</b>';
     c.items.forEach((x,j)=>h+='<div style="margin:6px 0">'+name(x.i)+' '+x.d+'日 '+sgHalf(x.bits)+'：○ → △ <button class="btn btn-gray" onclick="sgNo('+k+','+j+')">この日は無理</button></div>');
     c.add.forEach(x=>{ const t=+dat.targets[x.i]; h+='<div style="margin:6px 0">'+name(x.i)+' 目標 '+t+' → '+(t+x.n/2)+'日 <button class="btn btn-gray" onclick="sgNoT('+x.i+')">増やせない</button></div>'; });
-    if(!c.items.length&&!c.add.length) h+='<div>変更なしで組み直せます。</div>';
+    c.over.forEach(x=>{ const q=c.P.p[x.i], mon=q.unit==='month', ds=[];
+      for(let d=1;d<=c.P.days;d++) if(weekIdx(c.P.y,c.P.m,d)===x.k) ds.push(d);
+      h+='<div style="margin:6px 0">'+name(x.i)+' '+(mon?'今月':ds[0]+'〜'+ds[ds.length-1]+'日の週')+'：上限 '+q.cap/2+'日 → '+(q.cap+x.n)/2+'日（今回だけ） <button class="btn btn-gray" onclick="sgNoW(\''+x.i+'_'+x.k+'\')">'+(mon?'今月':'この週')+'は無理</button></div>'; });
+    if(!c.items.length&&!c.add.length&&!c.over.length) h+='<div>変更なしで組み直せます。</div>';
     const moves=c.a.map((r,i)=>{ const t=[];
       r.forEach((s,d)=>{ const p=s&~c.cur[i][d], q=c.cur[i][d]&~s; if(p) t.push('＋'+d+'日'+sgHalf(p)); if(q) t.push('−'+d+'日'+sgHalf(q)); });
       return t.length?name(i)+'：'+t.join('　'):''; }).filter(Boolean);
@@ -4821,16 +4852,17 @@ function sgRender(){
     h+='<button class="btn btn-dark" style="margin-top:8px" onclick="sgApply('+k+')">この案で割り当てる</button></div>';
   });
   h+='<p><b>お願いしない人</b>（押すと計算し直し）<br>'+staffList.map((_,i)=>'<button class="btn '+(SG.noP.has(i)?'btn-red':'btn-gray')+'" style="margin:3px" onclick="sgNoP('+i+')">'+name(i)+'</button>').join('')+'</p>';
-  if(SG.noP.size||SG.noD.size||SG.noT.size) h+='<button class="btn btn-gray" onclick="sgReset()">除外をすべて解除</button>';
+  if(SG.noP.size||SG.noD.size||SG.noT.size||SG.noW.size) h+='<button class="btn btn-gray" onclick="sgReset()">除外をすべて解除</button>';
   document.getElementById('sgBody').innerHTML=h;
 }
 function sgNo(k,j){ const x=SG.list[k].items[j]; SG.noD.add(x.i+'_'+x.d); sgRun(); }
+function sgNoW(k){ SG.noW.add(k); sgRun(); }
 function sgNoT(i){ SG.noT.add(i); sgRun(); }
 function sgNoP(i){ if(!SG.noP.delete(i)) SG.noP.add(i); sgRun(); }
-function sgReset(){ SG.noP.clear(); SG.noD.clear(); SG.noT.clear(); sgRun(); }
+function sgReset(){ SG.noP.clear(); SG.noD.clear(); SG.noT.clear(); SG.noW.clear(); sgRun(); }
 function sgApply(k){
   const c=SG.list[k]; sgClose();
-  openConfirm('この案で割り当てる','案にある○は△に変わり、目標日数の変更も反映します。本人への確認は済んでいますか？\n（「戻る」で元に戻せます）','反映する',function(){
+  openConfirm('この案で割り当てる','案にある○は△に変わり、目標日数の変更も反映します。上限を超える出勤は今回だけで、名簿の設定は変わりません。本人への確認は済んでいますか？\n（「戻る」で元に戻せます）','反映する',function(){
     const dat=getDat(), bs=dat.beforeAssign; if(!bs||SG.key!==lsKey(getY(),getM())) return;
     histBusy=true;
     try{
