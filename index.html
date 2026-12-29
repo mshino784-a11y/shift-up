@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.69</title>
+<title>シフト希望表 ver.7.71</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -31,6 +31,7 @@
  ・要望：不足が残るとき、どこを変えれば埋まるかを5案ほど（複数の変更も可）。基本は○確定→△、場合により目標日数を増やす（1人+1日まで）
  ・出勤ペース上限の超過も案に入れる（目標増と超過はそれぞれ1人合計+1日まで。今回の割り当てだけで名簿は変えない）
  ・時間と件数の上限なしで全部調べてから「1人0.5日以内→変更が少ない順」に最大7件表示。無理な人・日を押すと計算済みの案から次の案に入れ替える（合う案がなければ計算し直す）。途中で打ち切れる
+ ・各案は反映後の表を表示。計算中は、調べる場所（○を△にする候補を日付順に1つずつ）のうち何%終わったかを出す
  ・×・◐・☆・名簿の設定・必要人数・ほかのルールは変えない。×が原因の枠は「×でない人が◯人」と表示するだけ
  ・式は厳密チェック exModel に R を足して共用（R なしは従来と同じ）。関数は sg で始まる。除外（お願いしない人・日）は保存しない
  ・本物の埋め込みHiGHSとiPadでは未確認
@@ -342,6 +343,21 @@ td.cell-day.day-off{background:#d0cece!important;}
 .half-cell:hover:not(.lk){background:#ded0f5;}
 .half-cell.lk{cursor:default!important;}
 .half-cell.selected{box-shadow:inset 0 0 0 2px #4a7fda;}
+/* 埋める案の表 */
+.sgt-wrap{overflow:auto;margin-top:6px;}
+.sgt{table-layout:auto;font-size:.72rem;}
+.sgt th,.sgt td{border:1px solid #cdd0de;padding:0;text-align:center;min-width:32px;height:24px;background:#fff;color:#333;}
+.sgt th{background:#eef1f8;}
+.sgt th.sat,.sgt th.sun{color:#fff;}
+.sgt .n{position:sticky;left:0;z-index:2;min-width:76px;padding:0 4px;text-align:left;white-space:nowrap;background:#f8f9fc;}
+.sgt td.off{background:#d0cece;}
+.sgt div{display:flex;}
+.sgt i{flex:1;height:23px;line-height:23px;font-style:normal;font-weight:700;box-sizing:border-box;}
+.sgt i.on{background:#d5f0e0;color:#12662f;}
+.sgt i.rel{background:#fff3b0;color:#7a5f00;}
+.sgt i.add{box-shadow:inset 0 0 0 2px #2f6fd6;}
+.sgt i.del{box-shadow:inset 0 0 0 2px #c0392b;}
+.sgt i.short{background:#fde8e8;color:#c0392b;}
 
 tr.count-row td{background:#eef1f8;text-align:center;font-size:.68rem;padding:2px 1px;border:1px solid #cdd0de;color:#444;}
 tr.count-row td.s-no{position:sticky;left:0;z-index:10;background:#e0e4f0;font-weight:700;}
@@ -494,7 +510,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.69</h1>
+  <h1>シフト希望表 ver.7.71</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray btn-ic" data-hist="undo" onclick="histStep(-1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
@@ -805,7 +821,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
   </div>
 </div>
 
-<div class="modal-bg" id="sgModal"><div class="modal guide-modal" style="max-height:85vh;overflow:auto">
+<div class="modal-bg" id="sgModal"><div class="modal guide-modal" style="max-height:85vh;overflow:auto;width:96vw;max-width:1180px">
   <h3>埋める案</h3><div id="sgBody"></div>
   <div class="modal-btns"><button class="btn btn-dark" onclick="sgClose()">閉じる</button></div>
 </div></div>
@@ -4629,6 +4645,7 @@ function exModel(P,maxShort,R){
     const e=bin.has('e'+i+'_1')?[[1,'e'+i+'_1']]:[];
     [e,ps].forEach(up=>add(off.map(v=>[-1,v]).concat(up),'<=',1-off.length));
   }
+  if(R&&R.need) R.need.forEach(k=>{ const [i,d,h]=k.split('_').map(Number), v=V(i,d,h); if(v) add([[1,v]],'<=',0); });
   zero.forEach(v=>add([[1,v]],'=',0));
   if(maxShort!==undefined) add(shorts,'<=',maxShort);
   let goal=maxShort===undefined?shorts:obj.concat(shorts.map(s=>[1000,s[1]]));
@@ -4822,7 +4839,7 @@ function sgUpdate(){
   sgRun();
 }
 async function sgRun(){
-  const token=++SG.run, tick=()=>new Promise(r=>setTimeout(r,80));
+  const token=++SG.run, tick=()=>new Promise(r=>setTimeout(r,20));
   const live=()=>token===SG.run;
   SG.list=[]; SG.note=[]; SG.pool=null; SG.poolEx=sgEx(); SG.stop=false; SG.busy=true; SG.msg='計算中…'; sgRender(); await tick();
   const pool=[];
@@ -4846,39 +4863,80 @@ async function sgRun(){
     const found=!best.none&&sgCheck(P,best.a,{soft,up,pace},Infinity);
     const min=found?sgShortOf(P,best.a):now, sure=best.done;
     if(min>=now){ SG.msg=sure?'○や目標日数を変えても、不足（'+now+'人分）は減らせません。':'調べきれませんでした。減らせないとは限りません。'; SG.busy=false; sgRender(); return; }
-    /* 上限なしで全部調べてから並べる。1人0.5日以内を出し切ってから、残りを調べる */
-    const seen=new Set(); let more=true, partial=false;
-    for(const half of [true,false]){
-      while(more){
-        SG.msg='まとめて計算中…（'+pool.length+'通り）';
-        const m=document.querySelector('#sgBody p b'); if(m) m.textContent=SG.msg; /* ボタンを押せるよう文だけ書き換える */
-        await tick();
-        if(!live()) return;
-        if(SG.stop){ partial=true; more=false; break; }
-        const R={soft,up,pace,half,cur,used,cuts}, res=await sgSolve(P,min,R);
-        if(!live()) return;
-        if(res.none) break;
+    /* 調べる場所＝○を△にする候補（日付順）＋「目標・上限だけ」。j番目では1〜j番目の候補だけを使い、j番目は必ず△にする */
+    const seen=new Set(), groups={}; let more=true, partial=false, done=0;
+    soft.forEach(k=>{ const [i,d,h]=k.split('_').map(Number), id=d*1000+i*2+(exFull(P,i,d)?0:h); (groups[id]=groups[id]||[]).push(k); });
+    const places=Object.keys(groups).sort((x,y)=>x-y).map(id=>groups[id]), steps=places.length+1;
+    const show=()=>{ SG.msg='計算中… 全体の'+Math.floor(done/(2*steps)*100)+'%を調べ終わりました'; const m=document.querySelector('#sgBody p b'); if(m) m.textContent=SG.msg; };
+    /* 指定の範囲を、案がなくなるか limit 件になるまで探す。範囲を調べ切ったら true */
+    const search=async(open,need,half,limit)=>{
+      while(more&&pool.length<limit){
+        show(); await tick();
+        if(!live()) return false;
+        if(SG.stop){ partial=true; more=false; return false; }
+        const R={soft:open,need,up,pace,half,cur,used,cuts}, res=await sgSolve(P,min,R);
+        if(!live()) return false;
+        if(res.none) return true;
         const c=sgCheck(P,res.a,R,min), id=c&&JSON.stringify(c);
-        if(!c||seen.has(id)){ partial=true; break; }
+        if(!c||seen.has(id)){ partial=true; return false; }
         seen.add(id);
         const {items,add,pace:over}=c;
         pool.push({items,add,over,a:res.a,cur,P,short:min,half:!!sgCheck(P,res.a,Object.assign({},R,{half:true}),min)});
-        if(!items.length&&!add.length&&!over.length){ more=false; break; }
+        if(!items.length&&!add.length&&!over.length){ more=false; return true; }
         over.forEach(x=>used.add('p'+x.i));
         items.forEach(x=>used.add(x.i+'_'+x.d)); add.forEach(x=>used.add('t'+x.i));
         cuts.push(items.flatMap(x=>[0,1].filter(h=>x.bits&(1<<h)).map(h=>'y'+x.i+'_'+x.d+'_'+h)).concat(add.map(x=>'e'+x.i+'_'+x.n), over.map(x=>'p'+x.i+'_'+x.k+'_'+x.n)));
       }
+      return false;
+    };
+    for(const half of [true,false]){
+      const base=half?0:steps;
+      /* 先に変更が少ない案を7件まで探す（途中で打ち切っても残る） */
+      const all=await search(soft,null,half,Math.max(7,pool.length+1));
+      if(!live()) return;
+      const open=new Set();
+      for(let j=0;!all&&more&&j<steps;j++){
+        const need=j?places[j-1]:null; if(need) need.forEach(k=>open.add(k));
+        await search(open,need,half,Infinity);
+        if(!live()) return;
+        done=base+j+1;
+      }
+      done=base+steps;
     }
     SG.pool=sgPick(pool); SG.partial=partial; SG.min=min; SG.now=now;
     SG.list=SG.pool; SG.msg=sgText();
   }catch(e){ if(!live()) return; SG.list=sgPick(pool); SG.msg='計算できませんでした：'+String(e&&e.message||e).slice(0,150); }
   SG.busy=false; sgRender();
 }
+/* 案を反映したあとの表。青枠=増える枠、赤枠=外れる枠、△=○→△、下の行は不足人数 */
+function sgTable(c){
+  const P=c.P, days=Array.from({length:P.days},(_,k)=>k+1);
+  let h='<div class="sgt-wrap"><table class="sgt"><tr><th class="n">名前</th>'+days.map(d=>{ const w=dow(P.y,P.m,d); return '<th class="'+(w===0?'sun':w===6?'sat':'')+'">'+d+'<br>'+WD[w]+'</th>'; }).join('')+'<th>日数</th></tr>';
+  c.a.forEach((r,i)=>{
+    const rel={}; let n=0; c.items.forEach(x=>{ if(x.i===i) rel[x.d]=x.bits; });
+    h+='<tr><th class="n">'+sgEsc(staffList[i])+'</th>';
+    days.forEach(d=>{
+      if(P.hols[d]){ h+='<td class="off"></td>'; return; }
+      const now=r[d], old=c.cur[i][d], rx=rel[d]||0;
+      n+=exBits[now]/2;
+      const half=b=>{ const on=now&b, was=old&b, out=rx&b;
+        return '<i class="'+(on?'on'+(was?'':' add'):(out?'rel':'')+(was?' del':''))+'">'+(on?'○':out?'△':'')+'</i>'; };
+      h+='<td><div>'+(P.sun(d)?half(3):half(1)+half(2))+'</div></td>';
+    });
+    h+='<td>'+fmtDays(n)+'</td></tr>';
+  });
+  h+='<tr><th class="n">不足</th>'+days.map(d=>{
+    if(P.hols[d]) return '<td class="off"></td>';
+    return '<td><div>'+(P.sun(d)?[0]:[0,1]).map(b=>{ const k=P.req-c.a.filter(r=>(r[d]>>b)&1).length; return k>0?'<i class="short">'+k+'</i>':'<i></i>'; }).join('')+'</div></td>';
+  }).join('')+'<td></td></tr>';
+  return h+'</table></div>';
+}
 function sgRender(){
   const name=i=>sgEsc(staffList[i])+'さん', dat=getDat();
   let h='<p><b>'+sgEsc(SG.msg)+'</b></p>';
   if(SG.busy) h+='<button class="btn btn-dark" onclick="SG.stop=true;this.textContent=\'打ち切り中…\'">ここまでの結果を出す</button>';
   if(SG.note.length) h+='<p style="color:#c0392b">'+SG.note.join('<br>')+'</p>';
+  if(SG.list.length) h+='<p style="font-size:.8rem">表の見方：○＝入る／青枠＝今より増える／赤枠＝今より外れる／△＝○→△／下の数字＝不足人数</p>';
   SG.list.slice(0,7).forEach((c,k)=>{
     h+='<div style="border:1px solid #ccd;border-radius:8px;padding:10px;margin:10px 0"><b>案'+(k+1)+'</b> <span style="font-size:.85rem">（変更'+sgCount(c)/2+'日分・'+(c.half?'1人0.5日以内':'0.5日を超える人あり')+'）</span>';
     c.items.forEach((x,j)=>h+='<div style="margin:6px 0">'+name(x.i)+' '+x.d+'日 '+sgHalf(x.bits)+'：○ → △ <button class="btn btn-gray" onclick="sgNo('+k+','+j+')">この日は無理</button></div>');
@@ -4887,10 +4945,7 @@ function sgRender(){
       for(let d=1;d<=c.P.days;d++) if(weekIdx(c.P.y,c.P.m,d)===x.k) ds.push(d);
       h+='<div style="margin:6px 0">'+name(x.i)+' '+(mon?'今月':ds[0]+'〜'+ds[ds.length-1]+'日の週')+'：上限 '+q.cap/2+'日 → '+(q.cap+x.n)/2+'日（今回だけ） <button class="btn btn-gray" onclick="sgNoW(\''+x.i+'_'+x.k+'\')">'+(mon?'今月':'この週')+'は無理</button></div>'; });
     if(!c.items.length&&!c.add.length&&!c.over.length) h+='<div>変更なしで組み直せます。</div>';
-    const moves=c.a.map((r,i)=>{ const t=[];
-      r.forEach((s,d)=>{ const p=s&~c.cur[i][d], q=c.cur[i][d]&~s; if(p) t.push('＋'+d+'日'+sgHalf(p)); if(q) t.push('−'+d+'日'+sgHalf(q)); });
-      return t.length?name(i)+'：'+t.join('　'):''; }).filter(Boolean);
-    h+='<details'+(moves.length<=5?' open':'')+'><summary>割り当ての動き（'+moves.length+'人）</summary><div style="font-size:.85rem">'+moves.join('<br>')+'</div></details>';
+    h+='<details open><summary>この案で入れた表</summary>'+sgTable(c)+'</details>';
     h+='<button class="btn btn-dark" style="margin-top:8px" onclick="sgApply('+k+')">この案で割り当てる</button></div>';
   });
   h+='<p><b>お願いしない人</b>（押すと案が入れ替わります）<br>'+staffList.map((_,i)=>'<button class="btn '+(SG.noP.has(i)?'btn-red':'btn-gray')+'" style="margin:3px" onclick="sgNoP('+i+')">'+name(i)+'</button>').join('')+'</p>';
