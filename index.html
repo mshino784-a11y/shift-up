@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.73</title>
+<title>シフト希望表 ver.7.74</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -102,7 +102,7 @@
  ・名前横の鍵で、その人の行を入力不可にする
  ・目標日数（0.5刻み）、割当日数、それぞれの合計
  ・集計行：日ごとの出勤可能数／出勤人数、不足人数、◐と候補の数
- ・色は確定＝緑、入りたい＝黄色、片方OK＝紫（画面とExcel出力）
+ ・色は確定＝緑、入りたい＝黄色、片方OK＝紫（画面）。Excel出力は白黒印刷用で、○は黒い●、△×は細い黒、塗りは休みと土曜だけ（7.74。要望：白黒印刷で丸が見にくい）
 【設定】
  ・休業日設定（日付をタップ）、備考編集（日付ごと／一括）
  ・必要人数（初期値3。保存されないので開き直すと3に戻る）
@@ -519,7 +519,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.73</h1>
+  <h1>シフト希望表 ver.7.74</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray btn-ic" data-hist="undo" onclick="histStep(-1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
@@ -4169,11 +4169,7 @@ async function exportXLSX(withBefore) {
     beforeDat = Object.assign({}, dat, { shifts:sh, half:hf, picks:bs.picks||{}, cand:(bs.cand||{}), sel1:(bs.sel1||{}), assigned:false });
   }
 
-  const FILL = { 1:'FFFDE8E8', 2:'FFD5F0E0' };
-  const FONT_COLOR = { 1:'FFC0392B', 2:'FF1A7A40' };
   const HOL_FILL = 'FFD0CECE';
-  const HALF_FILL = 'FFEDE3FA';
-  const HALF_FONT = 'FF6B34A8';
   const SAT_FILL = 'FFE4E4E4';
 
   const wb = new ExcelJS.Workbook();
@@ -4192,10 +4188,11 @@ async function exportXLSX(withBefore) {
   const dash = { style:'dashed', color:{argb:'FFB8BCC8'} }; /* 午前・午後の境目（画面と同じ破線） */
   const border = { top:thin, bottom:thin, left:thin, right:thin };
   const center = { horizontal:'center', vertical:'middle' };
-  const styleWork = function(cand, done) {
-    if (done) return { font:{ name:'Meiryo', size:12, bold:true, color:{argb:FONT_COLOR[2]} }, fill:FILL[2] };
-    if (cand) return { font:{ name:'Meiryo', size:12, bold:false, color:{argb:'FFC2A94A'} }, fill:'FFFFFBE8' };
-    return { font:{ name:'Meiryo', size:12, bold:true, color:{argb:'FF7A5F00'} }, fill:'FFFFF3B0' };
+  /* 白黒印刷で読めるように色は使わない。○は黒い●にし、△×は細い黒にする */
+  const putMark = function(cell, val, size) {
+    const quiet = val==='△' || val==='×';
+    cell.value = val==='○' ? '●' : val;
+    cell.font = { name:'Meiryo', size:size, bold:!quiet, color:{argb:'FF000000'} };
   };
 
   /* 1つの表（見出し〜スタッフ行）を top 行目から描画する。label があれば先頭に見出し行を1行付ける。
@@ -4274,34 +4271,23 @@ async function exportXLSX(withBefore) {
         /* 日曜・候補日・片方OKは画面と同じ統合セル */
         if (dow(y,m,d)===0 || isCandDay || isHalfFlag) {
           ws.mergeCells(r, cA, r, cP);
-          let val = '', font = { name:'Meiryo', size:12, bold:true }, fill = null;
-          if (!tdat.assigned && fh[0] && fh[1]) { val = '○'; font = { name:'Meiryo', size:12, bold:true, color:{argb:FONT_COLOR[2]} }; fill = FILL[2]; }
-          else if (isCandDay) { val = '☆'; font = { name:'Meiryo', size:12, bold:true, color:{argb:'FF2C3E6B'} }; }
-          else if (isHalfFlag) { val = '◐'; font = { name:'Meiryo', size:12, bold:true, color:{argb:HALF_FONT} }; fill = HALF_FILL; }
-          else {
-            const v = sunDayVal(tdat,si,d);
-            val = cellMark(tdat,si,d,v);
-            if (v===2) { const sw = styleWork(isCand(tdat,si,d,0) || isCand(tdat,si,d,1), val==='○'); font = sw.font; fill = sw.fill; }
-            else if (v===1) { font = { name:'Meiryo', size:12, bold:true, color:{argb:FONT_COLOR[1]} }; fill = FILL[1]; }
-          }
-          cellA.value = val; cellA.font = font;
-          const f2 = fill ? { type:'pattern', pattern:'solid', fgColor:{argb:fill} } : (isSat ? { type:'pattern', pattern:'solid', fgColor:{argb:SAT_FILL} } : null);
-          if (f2) { cellA.fill = f2; cellP.fill = f2; }
+          const val = !tdat.assigned && fh[0] && fh[1] ? '○' : isCandDay ? '☆' : isHalfFlag ? '◐' : cellMark(tdat,si,d,sunDayVal(tdat,si,d));
+          putMark(cellA, val, 13);
+          if (isSat) { const f2 = { type:'pattern', pattern:'solid', fgColor:{argb:SAT_FILL} }; cellA.fill = f2; cellP.fill = f2; }
           continue;
         }
         /* 平日は午前・午後の2セルに分け、真ん中の線で区切って普通の△×を出す */
         for (let h=0; h<2; h++) {
           const cell = h===0 ? cellA : cellP;
-          let val = '', font = { name:'Meiryo', size:12, bold:true }, fill = null;
-          if (!tdat.assigned && fh[h]) { val = '○'; font = { name:'Meiryo', size:12, bold:true, color:{argb:FONT_COLOR[2]} }; fill = FILL[2]; }
+          let val = '';
+          if (!tdat.assigned && fh[h]) val = '○';
           else {
             const v = tdat.shifts[si][d][h];
-            if (v===2) { const sw = styleWork(isCand(tdat,si,d,h), cellMark(tdat,si,d,v)==='○'); font = sw.font; fill = sw.fill; val = cellMark(tdat,si,d,v); }
-            else if (v===1) { val = '×'; font = { name:'Meiryo', size:12, bold:true, color:{argb:FONT_COLOR[1]} }; fill = FILL[1]; }
+            if (v===2) val = cellMark(tdat,si,d,v);
+            else if (v===1) val = '×';
           }
-          cell.value = val; cell.font = Object.assign({}, font, {size:11}); /* 半分の幅に収まる大きさ */
-          if (fill) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:fill} };
-          else if (isSat) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:SAT_FILL} };
+          putMark(cell, val, 11); /* 半分の幅に収まる大きさ */
+          if (isSat) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:SAT_FILL} };
         }
       }
       for (let c=1; c<=lastCol; c++) ws.getCell(r,c).border = border;
