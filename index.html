@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>シフト希望表 ver.7.64</title>
+<title>シフト希望表 ver.7.63</title>
 <!--
 ════════════════════════════════════════════
  シフト希望表　開発メモ
@@ -11,8 +11,8 @@
 
 ■ 変更するときのルール（必ず守ること）
  変更する前に、このメモを最初から全部読む。変更したら次をすべて行う。
- 1. verを上げる（例：7.63 → 7.64）
- 2. 見出し（<h1>）、タブ名（<title>）、ファイル名（ver_7_64 の形）のverをそろえる
+ 1. verを上げる（例：7.61 → 7.62）
+ 2. 見出し（<h1>）、タブ名（<title>）、ファイル名（ver_7_62 の形）のverをそろえる
  3. 機能が増えた・減った・変わった場合は「機能一覧」を直す
  4. 「引き継ぎメモ」に今回の要望・決めたこと・注意点を書き、古い内容は直す（このメモ自体は消さない）
  5. 渡す前にブラウザで全画面を開き、エラーがないか確認する
@@ -26,6 +26,12 @@
  ・公開は index.html という名前で上書きアップ。ExcelJSとHiGHSは埋め込み済みでネット不要
  ・開いた最初は「ソフト一覧」。シフト作成はその中の1ソフト。デザインは今のものに合わせる
  ・ソフトを増やすときは appList() に1行足す（別のHTMLは同じフォルダに置く）
+
+【埋める案（7.63）】
+ ・要望：不足が残るとき、どこを変えれば埋まるかを5案ほど（複数の変更も可）。基本は○確定→△、場合により目標日数を増やす（1人+2日まで）
+ ・×・◐・☆・名簿の設定・必要人数・各ルールは変えない。×が原因の枠は「×でない人が◯人」と表示するだけ
+ ・式は厳密チェック exModel に R を足して共用（R なしは従来と同じ）。関数は sg で始まる。除外（お願いしない人・日）は保存しない
+ ・本物の埋め込みHiGHSとiPadでは未確認
 
 【画面・操作の決めごと】
  ・表の画面はページ全体を上下に動かさない（表の中だけスクロール）
@@ -62,8 +68,6 @@
  ・厳密チェックがiPadで失敗した原因は、HiGHSの作業領域（スタック）64KBの不足（通常44KB、経路により64,592バイトまで使う）。7.59で約869KBに拡大し、iPad実機で成功を確認済み
  ・HiGHSの部品を入れ替えるときは同じ拡大が必要（WASM内のスタック開始位置とヒープ開始位置の2か所を 224384 → 1048560 に書き換えている）。素の部品に戻すと再発する
  ・厳密チェックが失敗したら部品を作り直し、事前の簡略化なしで1回やり直す。失敗の段階とエラー内容を画面に出す
- ・不足が確定したら、確定○を△に緩めれば全部埋まる案を最大7つ出す（7.63、7.64で最大7つ・計算は最大90秒）。×は絶対に無理という前提で、×を△にする案は出さない。案の適用はユーザーが選んだときだけ。○を△に緩めるだけでは埋まらないときは、目標日数を増やす案も出す
- ・自動割り当ては計算中の画面の「キャンセル」で途中で止められる（7.64）。止めたら表は実行前のまま。計算の区切りで止まるので、1回の計算が長いときは少し待つことがある
 
 ■ 機能一覧
 【ソフト一覧】起動時に表示。シフト作成、希望表テンプレートを開く
@@ -92,7 +96,7 @@
  ・必要人数（初期値3。保存されないので開き直すと3に戻る）
  ・リセット（表示中の月の入力を消去。目標日数は残る）
  ・Excel出力／前後を比較（紙の希望表の形・A4横。前後比較は1ページ目＝後、2ページ目＝前。日曜の日付・曜日は黒）
- ・自動割り当て（取り消しは「割り当て前に戻す」。開き直した後も可。計算中は「キャンセル」で途中で止められ、表は実行前のまま）
+ ・自動割り当て（取り消しは「割り当て前に戻す」。開き直した後も可）
 【自動割り当ての主なルール】
  ・×には入れない。○と1日選択の確定日は固定
  ・必要人数を満たす。1日の総人数は4人まで（必要人数が多い場合はその人数）
@@ -101,7 +105,7 @@
  ・終日のみ、連勤制限、組み合わせの指定を反映
  ・半日はなるべく終日にまとめ、週の偏りをならす
  ・不足や違反が残るときは厳密チェック（HiGHS）を行い、結果を表示
- ・不足が確定したときは、確定○を△に緩めれば全部埋まる案を最大7つ表示（変更が少ない順）。「この案を適用」で○を△に変えて割り当て前に戻るので、もう一度自動割り当てする。○だけでは埋まらないときは目標日数を増やす案も出す
+ ・不足が残る場合「埋める案を見る」：○→△（必要なら目標日数増）の案を最大5つ。選んで反映でき、「戻る」で戻せる
  ・確定（本人指定）の分は、一部の制限の対象外
 【割り当て後】
  ・出勤の○だけが残る。表はさわれない（スクロールと、設定中の目標日数の変更は可）。直すときは「割り当て前に戻す」
@@ -452,14 +456,6 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
 .confirm-title{font-size:1.05rem;font-weight:700;margin-bottom:10px;}
 .confirm-msg{font-size:.92rem;line-height:1.7;white-space:pre-line;margin-bottom:18px;color:#333;}
 .confirm-btns{display:flex;justify-content:flex-end;gap:10px;}
-.confirm-box.wide{max-width:640px;max-height:92vh;overflow-y:auto;}
-#confirmExtra{margin:-6px 0 16px;}
-#confirmExtra:empty{display:none;}
-.prop-item{border:1px solid #ccd;border-radius:6px;padding:10px 12px;margin-bottom:8px;background:#f6f7fb;}
-.prop-head{font-weight:700;color:#2c3e6b;margin-bottom:4px;}
-.prop-line{font-size:.92rem;line-height:1.6;}
-.prop-item .btn{margin-top:8px;min-height:38px;}
-.prop-none{font-size:.92rem;line-height:1.7;color:#333;}
 .btn-red{background:#d92b2b;color:#fff;}
 .btn-red:hover{background:#b91f1f;}
 [data-hist]:disabled{opacity:.4;cursor:default;}
@@ -495,7 +491,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
 <body>
 
 <header>
-  <h1>シフト希望表 ver.7.64</h1>
+  <h1>シフト希望表 ver.7.63</h1>
   <div class="hdr-right">
     <span class="hdr-nav">
       <button class="btn btn-gray btn-ic" data-hist="undo" onclick="histStep(-1)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
@@ -643,6 +639,7 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
         <span class="tgroup-label">自動化</span>
         <button class="btn btn-dark" id="autoAssignBtn" onclick="autoAssign()">自動割り当て</button>
       <button class="btn btn-gray" id="revertBtn" onclick="undoAssign()" style="display:none">割り当て前に戻す</button>
+      <button class="btn btn-dark" id="suggestBtn" onclick="sgOpen()" style="display:none">埋める案を見る</button>
       </div>
     </div>
   </div>
@@ -795,8 +792,8 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
         <li><strong>必要人数と1日の上限：</strong>各時間帯の必要人数を満たしつつ、1日の総出勤人数は原則4人（必要人数がそれ以上ならその人数）までに抑えます。</li>
         <li><strong>基本的な連勤制限：</strong>連勤制限がオフの人でも、3日連続勤務はすべて半日のときのみとし、終日を含む3連勤や4連勤以上は入れません。</li>
         <li><strong>日曜の回数制限：</strong>日曜日の出勤は1人につき月2回までに抑えます（※確定○の日曜を除く）。</li>
-        <li><strong>埋まらないときの変更案：</strong>不足が確定すると、確定○を△に緩めれば全部埋まる案を最大7つ出します。×は絶対に無理という前提で、×を△にする案は出しません。案を適用すると○が△に変わって割り当て前に戻るので、もう一度自動割り当てしてください。○を△に緩めるだけでは埋まらないときは、目標日数を増やす案も出します。</li>
         <li><strong>半日の集約と週バランス：</strong>不足枠を埋めたあと、各種制限と目標日数の範囲を保ったまま、半日勤務をなるべく終日1日にまとめ、各週の出勤回数が偏らないようバランスよく配分します。</li>
+        <li><strong>埋める案：</strong>不足が残るときは「埋める案を見る」で、確定○を△にする（必要なら目標日数を増やす）と埋まる組み方を最大5つ確認できます。</li>
       </ul>
     </div>
     <div class="modal-btns">
@@ -805,13 +802,16 @@ body.tpl-mode #homeNavBtn,#printArea{display:none;}
   </div>
 </div>
 
+<div class="modal-bg" id="sgModal"><div class="modal guide-modal" style="max-height:85vh;overflow:auto">
+  <h3>埋める案</h3><div id="sgBody"></div>
+  <div class="modal-btns"><button class="btn btn-dark" onclick="sgClose()">閉じる</button></div>
+</div></div>
 <div id="toast"></div>
-<div id="calcOverlay"><div class="calc-box"><div class="calc-spinner"></div><div class="calc-title" id="calcTitle">計算中...</div><div class="calc-sub" id="calcSub">シフトを割り当てています</div><div style="margin-top:16px"><button class="btn btn-gray" id="calcCancelBtn" onclick="cancelAutoAssign()">キャンセル</button></div></div></div>
+<div id="calcOverlay"><div class="calc-box"><div class="calc-spinner"></div><div class="calc-title">計算中...</div><div class="calc-sub">シフトを割り当てています</div></div></div>
 <div class="confirm-overlay" id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
   <div class="confirm-box">
     <div class="confirm-title" id="confirmTitle">確認</div>
     <div class="confirm-msg" id="confirmMsg"></div>
-    <div id="confirmExtra"></div>
     <div class="confirm-btns">
       <button class="btn btn-gray" id="confirmCancelBtn" onclick="closeConfirm()">やめる</button>
       <button class="btn btn-red" id="confirmOkBtn" onclick="confirmOk()">削除する</button>
@@ -1851,11 +1851,10 @@ function removeStaffFromDat(dat, si) {
 /* ── 確認・通知画面（取り消せない操作の確認やエラー表示） ── */
 let confirmAction = null;
 function openConfirm(title, msg, okLabel, fn, isDanger) {
-  document.getElementById('confirmExtra').innerHTML = '';
-  document.querySelector('.confirm-box').classList.remove('wide');
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmMsg').textContent = msg;
   document.getElementById('confirmCancelBtn').style.display = '';
+  document.getElementById('confirmCancelBtn').textContent = 'やめる';
   const okBtn = document.getElementById('confirmOkBtn');
   okBtn.textContent = okLabel;
   okBtn.className = 'btn ' + (isDanger === false ? 'btn-dark' : 'btn-red');
@@ -1863,8 +1862,6 @@ function openConfirm(title, msg, okLabel, fn, isDanger) {
   document.getElementById('confirmOverlay').classList.add('on');
 }
 function openAlert(title, msg) {
-  document.getElementById('confirmExtra').innerHTML = '';
-  document.querySelector('.confirm-box').classList.remove('wide');
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmMsg').textContent = msg;
   document.getElementById('confirmCancelBtn').style.display = 'none';
@@ -2758,35 +2755,18 @@ function assignSig(dat) { return JSON.stringify([dat.shifts, dat.half]); }
 
 /* 自動割り当て（ボタンから呼ばれる）：確認 → 「計算中…」を表示 → 一拍置いてから計算を始める
    （表示が描かれる前に計算で画面が固まらないようにするため） */
-/* 自動割り当てのキャンセル（計算の区切りで受け付け、表は実行前に戻す） */
-let assignCancel=false;
-function cancelAutoAssign(){
-  assignCancel=true;
-  const ti=document.getElementById('calcTitle'), su=document.getElementById('calcSub'), b=document.getElementById('calcCancelBtn');
-  if(ti) ti.textContent='キャンセル中...';
-  if(su) su.textContent='計算の区切りで止めます';
-  if(b) b.disabled=true;
-}
-async function assignYield(){ await new Promise(function(r){ setTimeout(r,0); }); return assignCancel; }
 function autoAssign() {
   openConfirm('自動割り当て', '自動割り当てを実行します。\n×は守り、人数が足りない枠だけを埋めます。\n実行後は×・◐・選ばれなかった△が消え、出勤日の○だけが残ります（「割り当て前に戻す」で戻せます）。\nよろしいですか？', '実行する', async function() {
     const ov = document.getElementById('calcOverlay');
-    assignCancel=false;
-    const ti=document.getElementById('calcTitle'), su=document.getElementById('calcSub'), b=document.getElementById('calcCancelBtn');
-    if(ti) ti.textContent='計算中...';
-    if(su) su.textContent='シフトを割り当てています';
-    if(b) b.disabled=false;
     if (ov) ov.classList.add('on');
     await new Promise(function(r){ setTimeout(r, 80); }); /* 「計算中…」が描かれてから計算する */
     histBusy=true; /* 自動割り当ては全体で「一個」にまとめる */
     try {
       const key=lsKey(getY(),getM()), before=JSON.stringify(getDat());
-      let err;
-      if(assignCancel) err='cancelled';
-      else { autoAssignRun(); err=await strictFinish(); }
+      autoAssignRun();
+      const err=await strictFinish();
       if(err){ store[key]=JSON.parse(before); save(); rebuild();
-        if(err==='cancelled') showToast('自動割り当てをキャンセルしました');
-        else if(err==='failed') document.getElementById('confirmMsg').textContent=document.getElementById('confirmMsg').textContent.replace('表は通常の割り当てのままです。','表は実行前のままです。');
+        if(err==='failed') document.getElementById('confirmMsg').textContent=document.getElementById('confirmMsg').textContent.replace('表は通常の割り当てのままです。','表は実行前のままです。');
         else starError(err); }
     } finally { histBusy=false; histCommit(); if (ov) ov.classList.remove('on'); }
   }, false);
@@ -4196,6 +4176,7 @@ function updateAssignUI() {
   const assigned = !!getDat().assigned;
   document.body.classList.toggle('assigned', assigned);
   document.getElementById('revertBtn').style.display = assigned && getDat().beforeAssign ? '' : 'none';
+  document.getElementById('suggestBtn').style.display = assigned && getDat().beforeAssign && sgShortNow()>0 ? '' : 'none';
   const mg = document.getElementById('modeGroup');
   const ms = document.getElementById('modeSep');
   if (mg) mg.style.display = assigned ? 'none' : '';
@@ -4480,8 +4461,8 @@ function exData(){
   for(let i=0;i<n;i++){
     const nm=staffList[i], pi=paceInfo(i), t=dat.targets[i];
     const cand=(src.cand&&src.cand[i])||{}, sel=src.sel1&&src.sel1[i];
-    const q={nh:!!noHalf[nm],strict:!!noRun[nm],cap:pi.cap||0,unit:pi.unit,one:!sel&&Object.keys(cand).length>0,sel:sel||0,
-      target:(t===''||t===undefined)?null:parseFloat(t)*2, tcap:Infinity, ok:[],must:[],wish:[],half:[],cand:[],fx:[],raw:[],partial:[]};
+    const q={nh:!!noHalf[nm],strict:!!noRun[nm],cap:pi.cap||0,unit:pi.unit,one:!sel&&Object.keys(cand).length>0,
+      target:(t===''||t===undefined)?null:parseFloat(t)*2, tcap:Infinity, ok:[],must:[],wish:[],half:[],cand:[]};
     if(q.target!==null) q.tcap=q.target+tolOf(nm)*2;
     for(let d=1;d<=days;d++){
       const sh=(src.shifts[i]&&src.shifts[i][d])||[1,1], fx=fixedHalves(dat,i,d);
@@ -4495,14 +4476,14 @@ function exData(){
       else if(q.nh){ ok=ok===3?3:0; }
       if(q.one&&cand[d]) ok=3;
       if(P.hols[d]) ok=must=0;
-      q.ok[d]=ok|must; q.must[d]=must; q.wish[d]=wish; q.half[d]=!!(src.half[i]&&src.half[i][d]); q.cand[d]=!!cand[d]; q.fx[d]=(fx[0]?1:0)|(fx[1]?2:0); q.raw[d]=[sh[0],sh[1]]; q.partial[d]=q.nh&&(must===1||must===2);
+      q.ok[d]=ok|must; q.must[d]=must; q.wish[d]=wish; q.half[d]=!!(src.half[i]&&src.half[i][d]); q.cand[d]=!!cand[d];
     }
     P.p.push(q);
   }
   return P;
 }
 /* この日は終日単位か（終日のみの人でも、半日確定の日は除く） */
-function exFull(P,i,d){ const q=P.p[i]; return P.sun(d)||(q.one&&q.cand[d])||(q.nh&&!q.partial[d]&&q.must[d]!==1&&q.must[d]!==2); }
+function exFull(P,i,d){ const q=P.p[i]; return P.sun(d)||(q.one&&q.cand[d])||(q.nh&&q.must[d]!==1&&q.must[d]!==2); }
 const exBits=[0,1,1,2];
 /* 検算用：a[i][d]（1=午前,2=午後,3=終日）がルール違反していないか（ソルバーとは別の方法で数える） */
 function exVerify(P,a){
@@ -4513,8 +4494,7 @@ function exVerify(P,a){
       if(s){
         const M=q.must[d];
         if((s&q.ok[d])!==s||(s&M)!==M) return false;
-        if((P.sun(d)||(q.nh&&!q.partial[d]&&M!==1&&M!==2))&&s!==3) return false;
-        if(q.partial[d]&&s!==3&&(s&~q.fx[d])) return false;
+        if((P.sun(d)||(q.nh&&M!==1&&M!==2))&&s!==3) return false;
         if(q.half[d]&&s===3&&M!==3) return false;
         const k=q.unit==='month'?0:weekIdx(P.y,P.m,d);
         per[k]=(per[k]||0)+(q.one&&q.cand[d]&&q.cap===1?1:exBits[s]); perM[k]=(perM[k]||0)+exBits[M]; all+=exBits[s]; allM+=exBits[M];
@@ -4547,18 +4527,30 @@ function exShort(P,a){
   return out;
 }
 /* 数式（LP形式）を作る。maxShort を指定すると「不足はそれ以下」で希望・目標への近さを最適化 */
-function exModel(P,maxShort,opts){ opts=opts||{};
+/* R（埋める案用）：soft=外してよい○、up=目標を増やしてよい人。R なしは厳密チェックそのもの */
+function exModel(P,maxShort,R){
   const C=[],bin=new Set(),zero=new Set(),obj=[],shorts=[];
   const V=(i,d,h)=>{const q=P.p[i]; if(!(q.ok[d]&(1<<h))) return null; const v='x'+i+'_'+d+'_'+(exFull(P,i,d)?0:h); bin.add(v); return v;};
   const sum=list=>{const o={}; list.forEach(([c,v])=>{if(v)o[v]=(o[v]||0)+c;}); return Object.entries(o).map(([v,c],k)=>(c<0?'- ':'+ ')+Math.abs(c)+' '+v+(k%8===7?'\n':'')).join(' ');};
   const add=(list,op,rhs)=>{const s=sum(list); if(s) C.push(' c'+C.length+': '+s+' '+op+' '+rhs);};
   const W=[],F=[];
+  const soft=(i,d,h)=>R&&R.soft.has(i+'_'+d+'_'+h);
+  let nz=0;
+  /* 上限。確定だけで超えている分は認める（○を外せるときは z=1 なら上限内、z=0 なら確定以外は入れない） */
+  const cap=(list,free,limit,fixed)=>{
+    if(!R) return add(list,'<=',Math.max(limit,fixed));
+    if(fixed<=limit) return add(list,'<=',limit);
+    const z='z'+nz++, n=list.reduce((t,x)=>t+(x[0]>0&&x[1]?x[0]:0),0); bin.add(z);
+    free.forEach(v=>add([[1,v],[-1,z]],'<=',0)); add(list.concat([[n-limit,z]]),'<=',n);
+  };
+  const freeVars=(i,days,hs)=>{const o=[]; days.forEach(d=>hs.forEach(h=>{const v=V(i,d,h); if(v&&!(P.p[i].must[d]&(1<<h)))o.push(v);})); return o;};
   for(let i=0;i<P.n;i++){
     const q=P.p[i]; W[i]=[]; F[i]=[];
     for(let d=1;d<=P.days;d++){
       const a=V(i,d,0),b=V(i,d,1);
-      if(q.must[d]&1) add([[1,a]],'=',1);
-      if(q.must[d]&2) add([[1,b]],'=',1);
+      if((q.must[d]&1)&&!soft(i,d,0)) add([[1,a]],'=',1);
+      if((q.must[d]&2)&&!soft(i,d,1)) add([[1,b]],'=',1);
+      if(q.nh&&a!==b&&a&&b){ if(soft(i,d,0)) add([[1,b],[-1,a]],'<=',0); if(soft(i,d,1)) add([[1,a],[-1,b]],'<=',0); }
       if(a&&a===b) W[i][d]=F[i][d]=a;
       else if(a||b){
         W[i][d]='w'+i+'_'+d; bin.add(W[i][d]);
@@ -4572,24 +4564,30 @@ function exModel(P,maxShort,opts){ opts=opts||{};
     const q=P.p[i], halves=[], per={}, perM={}, sun=[], cd=[]; let allM=0;
     for(let d=1;d<=P.days;d++){
       const k=q.unit==='month'?0:weekIdx(P.y,P.m,d);
-      [0,1].forEach(h=>{const v=V(i,d,h); if(v){ halves.push([1,v]); if(!(h===1&&q.cap===1&&q.one&&q.cand[d])) (per[k]=per[k]||[]).push([1,v]); if(q.wish[d]&(1<<h)) obj.push([q.cap?-3:-10,v]); if(opts.relax&&(q.fx[d]&(1<<h))) obj.push([-100000,v]);
-        if(opts.jitter) obj.push([((Math.imul(i+1,73856093)^Math.imul(d,19349663)^Math.imul(h+1,83492791)^Math.imul(opts.jitter,2971215073))>>>0)%201-100,v]); }});
+      [0,1].forEach(h=>{const v=V(i,d,h); if(v){ halves.push([1,v]); if(!(h===1&&q.cap===1&&q.one&&q.cand[d])) (per[k]=per[k]||[]).push([1,v]); if(q.wish[d]&(1<<h)) obj.push([q.cap?-3:-10,v]); }});
       perM[k]=(perM[k]||0)+exBits[q.must[d]]; allM+=exBits[q.must[d]];
       if(P.sun(d)&&q.must[d]!==3&&W[i][d]) sun.push([1,W[i][d]]);
       if(q.one&&q.cand[d]&&W[i][d]){ cd.push([1,W[i][d]]); obj.push([-40,W[i][d]]); }
       if(W[i][d]) obj.push([2,W[i][d]]);
     }
-    if(q.cap) for(const k in per) add(per[k],'<=',Math.max(q.cap,perM[k]));
+    const all=Array.from({length:P.days},(_,k)=>k+1);
+    if(q.cap) for(const k in per) cap(per[k], freeVars(i,all.filter(d=>(q.unit==='month'?0:weekIdx(P.y,P.m,d))==k),[0,1]), q.cap, perM[k]);
     if(isFinite(q.tcap)){
-      if(opts.targetUp){ const us=[]; for(let k=0;k<4;k++){ const u='u'+i+'_'+k; bin.add(u); us.push([-1,u]); obj.push([100000+(opts.jitter?((Math.imul(i+1,2654435761)^Math.imul(opts.jitter,40503))>>>0)%90001-45000:0),u]); }
-        add(halves.concat(us),'<=',Math.max(q.tcap,allM)); }
-      else add(halves,'<=',Math.max(q.tcap,allM));
+      const ups=[];
+      if(R&&R.up.has(i)) for(let k=1;k<=4;k++){ const e='e'+i+'_'+k; bin.add(e); ups.push([-1,e]); if(k>1) add([[1,e],[-1,'e'+i+'_'+(k-1)]],'<=',0); }
+      cap(halves.concat(ups), freeVars(i,all,[0,1]), q.tcap, allM);
     }
     add(sun,'<=',2); add(cd,'=',1);
     if(q.target!==null&&halves.length){ const t='t'+i; add(halves.concat([[1,t]]),'>=',q.target); obj.push([5,t]); }
     /* 連日ルール。窓がすべて確定（必須）でできている場合だけ例外 */
     const run=(ds,extra,limit)=>{
       const fixedSum=ds.filter(d=>d>=1&&d<=P.days&&q.must[d]).length+extra.filter(d=>q.must[d]===3).length;
+      if(fixedSum>limit&&R){
+        const u='z'+nz++, n=ds.length+extra.length; bin.add(u);
+        add(ds.map(d=>[1,W[i][d]]).concat(extra.map(d=>[1,F[i][d]]),[[limit-n,u]]),'<=',limit);
+        freeVars(i,[ds[0]-1,...ds,ds[ds.length-1]+1].filter(d=>d>=1&&d<=P.days),[0,1]).forEach(v=>add([[1,v],[1,u]],'<=',1));
+        return;
+      }
       if(fixedSum>limit){ for(let d=ds[0]-1;d<=ds[ds.length-1]+1;d++) for(let h=0;h<2;h++) if(d>=1&&d<=P.days&&!(q.must[d]&(1<<h))){const v=V(i,d,h); if(v)zero.add(v);} return; }
       add(ds.map(d=>[1,W[i][d]]).concat(extra.map(d=>[1,F[i][d]])),'<=',limit);
     };
@@ -4607,26 +4605,38 @@ function exModel(P,maxShort,opts){ opts=opts||{};
   for(let d=1;d<=P.days;d++){
     if(P.hols[d]) continue;
     let m=0; for(let i=0;i<P.n;i++) if(P.p[i].must[d]) m++;
-    add(P.p.map((q,i)=>[1,W[i][d]]),'<=',Math.max(P.dayMax,m));
+    cap(P.p.map((q,i)=>[1,W[i][d]]), P.p.flatMap((q,i)=>freeVars(i,[d],[0,1])), P.dayMax, m);
     P.conf.forEach(c=>[0,1].forEach(h=>{ if(!(P.p[c[0]].must[d]&P.p[c[1]].must[d]&(1<<h))) add([[1,V(c[0],d,h)],[1,V(c[1],d,h)]],'<=',1); }));
     for(let h=0;h<(P.sun(d)?1:2);h++){
       const list=P.p.map((q,i)=>[1,V(i,d,h)]); let f=0; for(let i=0;i<P.n;i++) f+=(P.p[i].must[d]>>h)&1;
       const s='s'+d+'_'+h; shorts.push([1,s]);
-      add(list.concat([[1,s]]),'>=',P.req); add(list,'<=',Math.max(P.req,f));
+      add(list.concat([[1,s]]),'>=',P.req); cap(list, P.p.flatMap((q,i)=>freeVars(i,[d],[h])), P.req, f);
     }
   }
   zero.forEach(v=>add([[1,v]],'=',0));
-  /* 変更案の切り分け：前に出した案と同じ変更の組み合わせを繰り返さない */
-  (opts.cuts||[]).forEach(cut=>{ if(cut.vars.length) add(cut.vars.map(v=>[1,v]),cut.op,cut.rhs); });
   if(maxShort!==undefined) add(shorts,'<=',maxShort);
-  return 'Minimize\n obj: '+sum(maxShort===undefined?shorts:obj.concat(shorts.map(s=>[1000,s[1]])))+
+  let goal=maxShort===undefined?shorts:obj.concat(shorts.map(s=>[1000,s[1]]));
+  if(R&&maxShort!==undefined){
+    goal=obj.filter(o=>o[1][0]==='t');
+    const ys=new Set();
+    R.soft.forEach(key=>{const [i,d,h]=key.split('_').map(Number), v=V(i,d,h), y='y'+i+'_'+d; if(!v)return;
+      if(!ys.has(y)){ ys.add(y); bin.add(y); goal.push([1000+(R.used.has(i+'_'+d)?300:0),y]); }
+      add([[1,y],[1,v]],'>=',1); goal.push([-10,v]); });
+    for(let i=0;i<P.n;i++) for(let d=1;d<=P.days;d++){
+      for(let h=0;h<2;h++){ const v=V(i,d,h); if(v&&(R.cur[i][d]&(1<<h))) goal.push([-6,v]); if(v&&(P.p[i].wish[d]&(1<<h))) goal.push([-1,v]); }
+      if(W[i][d]) goal.push([2,W[i][d]]);
+    }
+    R.up.forEach(i=>{ if(isFinite(P.p[i].tcap)) for(let k=1;k<=4;k++) goal.push([1500+(k===1&&R.used.has('t'+i)?500:0),'e'+i+'_'+k]); });
+    R.cuts.forEach(c=>{ const vs=c.filter(v=>bin.has(v)); add(vs.map(v=>[1,v]),'<=',c.length-1); });
+  }
+  return 'Minimize\n obj: '+sum(goal)+
     '\nSubject To\n'+C.join('\n')+'\nBinary\n '+[...bin].join('\n ')+'\nEnd\n';
 }
-async function exSolve(P,maxShort,sec,extra,opts){
+async function exSolve(P,maxShort,sec,extra){
   let stage='部品の読み込み';
   try{
   const hs=await loadHighs();
-  stage='式の作成'; const lp=exModel(P,maxShort,opts);
+  stage='式の作成'; const lp=exModel(P,maxShort);
   stage='計算'; const r=await hs.solve(lp,Object.assign({time_limit:sec,mip_rel_gap:0},extra));
   stage='結果の確認';
   const a=P.p.map(()=>new Array(P.days+1).fill(0));
@@ -4634,8 +4644,7 @@ async function exSolve(P,maxShort,sec,extra,opts){
     const k=/^x(\d+)_(\d+)_(\d)$/.exec(name); if(!k||r.Columns[name].Primal<0.5) continue;
     const i=+k[1],d=+k[2]; a[i][d]|=exFull(P,i,d)?3:1<<+k[3];
   }
-  const ups={}; for(const name in r.Columns){ const k=/^u(\d+)_(\d)$/.exec(name); if(k&&r.Columns[name].Primal>0.5) ups[+k[1]]=(ups[+k[1]]||0)+1; }
-  return {optimal:r.Status==='Optimal', infeasible:r.Status==='Infeasible', a, valid:exVerify(P,a), ups:ups};
+  return {optimal:r.Status==='Optimal', infeasible:r.Status==='Infeasible', a, valid:exVerify(P,a)};
   }catch(e){
     highsP=null; /* 失敗した部品は使い回さず、次は作り直す */
     const text=e&&e.message?(e.name||'Error')+': '+e.message:String(e);
@@ -4679,136 +4688,6 @@ function exApply(dat,P,a){
   }
   dat.beforeAssign.afterSig=assignSig(dat); save(); rebuild();
 }
-
-/* ── 変更案：不足が確定したとき、確定○を△に緩めれば全部埋まる案を探す ──
-   ×は絶対に無理という前提で、×を△にする案は出さない。
-   確定○の必須条件を外した式で「全部埋まる」解を探し、解で使われなかった確定○が
-   そのまま「○を△に緩める」変更になる。目的関数で確定○を使うほど得になるよう
-   大きな重みを付け、変更が最も少ない案を優先する。案を1つ出すたびに、その案で
-   緩めた○のうち少なくとも1つは確定のままにする条件を足して、次の案を探す。 */
-let exPropState=null;
-function exCloneP(P){
-  return Object.assign({},P,{p:P.p.map(q=>Object.assign({},q,{
-    ok:q.ok.slice(),must:q.must.slice(),wish:q.wish.slice(),half:q.half.slice(),
-    cand:q.cand.slice(),fx:q.fx.slice(),raw:q.raw.map(r=>r.slice()),partial:q.partial.slice()}))});
-}
-/* 確定○を緩めた状態の条件一式（必須から確定分を外し、終日のみ・日曜の可否を数え直す） */
-function exRelaxP(P,only){
-  const Q=exCloneP(P);
-  for(let i=0;i<Q.n;i++){
-    const q=Q.p[i];
-    for(let d=1;d<=Q.days;d++){
-      if(Q.hols[d]) continue;
-      const relax=only?((only[i]&&only[i][d])||0):q.fx[d];
-      if(!relax) continue;
-      q.must[d]&=~relax;
-      let base=0; for(let h=0;h<2;h++) if(q.raw[d][h]!==1) base|=1<<h;
-      if(Q.sun(d)) q.ok[d]=(base===3?3:0)|q.must[d];
-      else if(q.nh&&!q.partial[d]&&q.must[d]!==1&&q.must[d]!==2) q.ok[d]=(base===3?3:0)|q.must[d];
-      else q.ok[d]=base|q.must[d];
-      if(q.one&&q.cand[d]) q.ok[d]=3;
-    }
-  }
-  return Q;
-}
-async function exProposals(P,opt){
-  const Q=exRelaxP(P,null), list=[], seen=new Set();
-  const deadline=Date.now()+90000;
-  let infeasible=false, failed=false;
-  /* 1段階目：確定○を△に緩めるだけ。埋まらなければ2段階目で目標日数の増加も許す */
-  for(const targetUp of [false,true]){
-    if(list.length) break;
-    for(let k=0;k<80&&list.length<7;k++){
-      if(await assignYield()) return {list:[],infeasible:false,failed:false,cancelled:true};
-      const left=Math.floor((deadline-Date.now())/1000);
-      if(left<3) break;
-      let r;
-      try{ r=await exSolve(Q,0,Math.min(15,left),opt,{relax:true,targetUp:targetUp,jitter:k}); }
-      catch(e){ failed=true; break; }
-      if(r.infeasible){ infeasible=true; break; }
-      if(exShort(Q,r.a).length) break; /* 検算は変更適用後の条件Q2で行う */
-      const changes=[], vars=[];
-      for(let i=0;i<P.n;i++) for(let d=1;d<=P.days;d++){
-        const drop=P.p[i].fx[d]&~r.a[i][d];
-        if(drop){ changes.push({i:i,d:d,mask:drop});
-          const vh=exFull(Q,i,d)?0:(drop===2?1:0);
-          if(Q.p[i].ok[d]&(1<<vh)) vars.push('x'+i+'_'+d+'_'+vh); }
-      }
-      const ups=Object.keys(r.ups||{}).map(i=>({i:+i,units:r.ups[i]}));
-      if(!changes.length&&!ups.length) break;
-      const sig=changes.map(c=>c.i+'_'+c.d+'_'+c.mask).join(',')+'|'+ups.map(u=>u.i+'_'+u.units).join(',');
-      if(seen.has(sig)) continue;
-      seen.add(sig);
-      const only={}; changes.forEach(c=>{ (only[c.i]=only[c.i]||{})[c.d]=c.mask; });
-      const Q2=exRelaxP(P,only);
-      ups.forEach(u=>{ Q2.p[u.i].tcap+=u.units; });
-      if(!exVerify(Q2,r.a)||exShort(Q2,r.a).length) break;
-      list.push({changes:changes,ups:ups,halves:changes.reduce((s,c)=>s+exBits[c.mask],0)});
-    }
-  }
-  list.sort((a,b)=>((a.changes.length+a.ups.length)*100+a.halves+a.ups.reduce((s,u)=>s+u.units,0))-((b.changes.length+b.ups.length)*100+b.halves+b.ups.reduce((s,u)=>s+u.units,0)));
-  return {list:list,infeasible:infeasible&&!list.length,failed:failed&&!list.length,cancelled:assignCancel};
-}
-function exPropText(P,c){
-  const when=P.m+'/'+c.d+'（'+WD[dow(P.y,P.m,c.d)]+'）'+(c.mask===3?'終日':c.mask===1?'午前':'午後');
-  return staffList[c.i]+'さんの'+when+'の○を△にする';
-}
-/* 案を適用：割り当て前に戻し、選んだ案の○を△に変える（再割り当てはユーザーが実行） */
-function applyProposal(idx){
-  const st=exPropState; if(!st||getY()!==st.y||getM()!==st.m) return;
-  const prop=st.props[idx]; if(!prop) return;
-  const dat=getDat();
-  if(!dat.assigned||!dat.beforeAssign) return;
-  restoreBeforeAssign(dat);
-  delete dat.beforeAssign;
-  prop.changes.forEach(c=>{
-    for(let h=0;h<2;h++) if(c.mask&(1<<h)){ setFixedHalf(dat,c.i,c.d,h,false); setPick(dat,c.i,c.d,h,false); }
-  });
-  (prop.ups||[]).forEach(u=>{
-    const cur=parseFloat(dat.targets[u.i])||0;
-    dat.targets[u.i]=String(cur+u.units/2);
-  });
-  exPropState=null;
-  initDat(); save(); rebuild(); closeConfirm();
-  showToast('案を適用しました。もう一度「自動割り当て」を実行してください');
-}
-function showProposals(P,res){
-  const box=document.getElementById('confirmExtra');
-  document.querySelector('.confirm-box').classList.add('wide');
-  exPropState={y:P.y,m:P.m,props:res.list};
-  if(!res.list.length){
-    const div=document.createElement('div'); div.className='prop-none';
-    div.textContent=res.failed
-      ? '変更案の計算ができませんでした。'
-      : '確定○を△に緩めたり目標日数を増やしたりするだけでは、全部は埋まりません。ペース上限を緩める、必要人数を減らすなどの見直しが必要です。';
-    box.appendChild(div); return;
-  }
-  const head=document.createElement('div'); head.className='prop-none';
-  head.textContent='希望を少し変えれば全部埋まる案です（変更が少ない順）。適用すると割り当て前に戻るので、もう一度自動割り当てしてください。';
-  box.appendChild(head);
-  res.list.forEach((prop,idx)=>{
-    const item=document.createElement('div'); item.className='prop-item';
-    const h=document.createElement('div'); h.className='prop-head';
-    h.textContent='案'+(idx+1)+'（変更'+(prop.changes.length+(prop.ups||[]).length)+'か所）';
-    item.appendChild(h);
-    prop.changes.forEach(c=>{
-      const line=document.createElement('div'); line.className='prop-line';
-      line.textContent=exPropText(P,c)+'と埋まります';
-      item.appendChild(line);
-    });
-    (prop.ups||[]).forEach(u=>{
-      const line=document.createElement('div'); line.className='prop-line';
-      const cur=parseFloat(getDat().targets[u.i])||0;
-      line.textContent=staffList[u.i]+'さんの目標日数を'+cur+'日から'+(cur+u.units/2)+'日に増やすと埋まります';
-      item.appendChild(line);
-    });
-    const btn=document.createElement('button');
-    btn.className='btn btn-dark'; btn.textContent='この案を適用';
-    btn.onclick=function(){ applyProposal(idx); };
-    item.appendChild(btn);
-    box.appendChild(item);
-  });
-}
 /* 自動割り当ての仕上げ：不足やルール違反が残るときだけ厳密に調べる */
 async function strictFinish(){
   const dat=getDat(), P=exData();
@@ -4817,7 +4696,6 @@ async function strictFinish(){
   const evenCur=()=>{ if(balanceWeeks(P,cur)) exApply(dat,P,cur); };
   const must1=starFail.length>0;
   if(starFail.some(f=>f.hol)) return 'none';
-  if(await assignYield()) return 'cancelled';
   if(curOk&&!curShort.length&&!must1){ evenCur(); return; }
   let first, retried='', opt={};
   try{ first=await exSolve(P,undefined,90); }
@@ -4831,38 +4709,146 @@ async function strictFinish(){
       return must1?'failed':undefined;
     }
   }
-  if(await assignYield()) return 'cancelled';
   const note=retried?'\n\n（1回目は失敗し、やり直しで完了しました）\n'+retried:'';
   if(first.infeasible&&P.p.some(q=>q.one)) return 'none';
   if(!first.valid){ if(must1) return 'unknown'; evenCur(); openAlert('厳密チェックは未完了です','時間内に答えを確定できませんでした。表は通常の割り当てのままです。'); return; }
   const min=exShort(P,first.a).reduce((s,x)=>s+x.need,0);
   let best=first.a;
   try{ const second=await exSolve(P,min,20,opt); if(second.valid&&exShort(P,second.a).reduce((s,x)=>s+x.need,0)<=min) best=second.a; }catch(e){}
-  if(await assignYield()) return 'cancelled';
   balanceWeeks(P,best);
   exApply(dat,P,best);
   showToast('厳密チェックの結果を反映しました（不足'+exShort(P,best).length+'か所）');
   const list=exShort(P,best).map(x=>{ let can=0; P.p.forEach(q=>{ if(q.ok[x.d]&(1<<x.h)) can++; });
     return getM()+'/'+x.d+'('+WD[dow(P.y,P.m,x.d)]+') '+(P.sun(x.d)?'終日':x.h?'午後':'午前')+'：あと'+x.need+'人（×でない人'+can+'人）'; });
+  const offer=(t,msg)=>{ openConfirm(t,msg,'埋める案を見る',sgOpen,false); document.getElementById('confirmCancelBtn').textContent='閉じる'; };
   if(!list.length) openAlert('すべて埋まりました','条件を守ったまま、全部の枠を埋める組み方が見つかりました。'+note);
-  else if(first.optimal){
-    const props=await exProposals(P,opt);
-    if(props.cancelled||assignCancel) return 'cancelled';
-    openAlert('埋められない枠があります（確認済み）',
-      '条件を守る限り、どう組んでも不足は合計'+min+'人分より減らせません。\n（どの枠が空くかは、組み方によって変わることがあります）'+
-      '\n\n'+list.slice(0,12).join('\n')+(list.length>12?'\nほか'+(list.length-12)+'枠':'')+note);
-    showProposals(P,props);
-  }
-  else openAlert('不足があります（未確定）',
+  else offer(first.optimal?'埋められない枠があります（確認済み）':'不足があります（未確定）',
     (first.optimal?'条件を守る限り、どう組んでも不足は合計'+min+'人分より減らせません。\n（どの枠が空くかは、組み方によって変わることがあります）':'時間内に調べ切れませんでした。不足はもっと減らせる可能性があります。')+
     '\n\n'+list.slice(0,12).join('\n')+(list.length>12?'\nほか'+(list.length-12)+'枠':'')+note);
+}
+
+/* ── 埋める案：○確定を△にする（足りなければ目標日数も増やす）と埋まる組み方を最大5つ出す ── */
+const SG={key:'',noP:new Set(),noD:new Set(),noT:new Set(),list:[],msg:'',note:[],run:0};
+const sgHalf=s=>s===3?'終日':s===1?'午前':'午後';
+const sgEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function sgShortNow(){
+  const dat=getDat(), y=getY(), m=getM(); let t=0;
+  for(let d=1;d<=daysIn(y,m);d++){ if(dat.hols[d]) continue;
+    for(let h=0;h<(dow(y,m,d)===0?1:2);h++) t+=Math.max(0,getReq()-staffList.filter((_,i)=>isFirm(dat,i,d,h)).length); }
+  return t;
+}
+function sgOpen(){
+  const key=lsKey(getY(),getM());
+  if(SG.key!==key){ SG.key=key; SG.noP.clear(); SG.noD.clear(); SG.noT.clear(); }
+  document.getElementById('sgModal').classList.add('open'); sgRun();
+}
+function sgClose(){ SG.run++; document.getElementById('sgModal').classList.remove('open'); }
+async function sgSolve(P,maxShort,R){
+  const lp=exModel(P,maxShort,R); let r;
+  for(let t=0;;t++){
+    try{ r=(await loadHighs()).solve(lp,Object.assign({time_limit:20,mip_rel_gap:0,mip_abs_gap:100},t?{presolve:'off'}:{})); r=await r; break; }
+    catch(e){ highsP=null; if(t) throw e; }
+  }
+  if(r.Status==='Infeasible') return null;
+  const a=P.p.map(()=>new Array(P.days+1).fill(0));
+  for(const name in r.Columns){ const k=/^x(\d+)_(\d+)_(\d)$/.exec(name); if(k&&r.Columns[name].Primal>0.5) a[+k[1]][+k[2]]|=exFull(P,+k[1],+k[2])?3:1<<+k[3]; }
+  return a;
+}
+async function sgRun(){
+  const token=++SG.run, tick=()=>new Promise(r=>setTimeout(r,80));
+  const live=()=>token===SG.run;
+  SG.list=[]; SG.note=[]; SG.msg='計算中…'; sgRender(); await tick();
+  try{
+    const dat=getDat(), P=exData(), soft=new Set(), up=new Set();
+    const cur=P.p.map((q,i)=>Array.from({length:P.days+1},(_,d)=>d&&!dat.hols[d]?(isFirm(dat,i,d,0)?1:0)|(isFirm(dat,i,d,1)?2:0):0));
+    P.p.forEach((q,i)=>{
+      if(SG.noP.has(i)) return;
+      if(isFinite(q.tcap)&&!SG.noT.has(i)) up.add(i);
+      for(let d=1;d<=P.days;d++){ const fh=fixedHalves(dat,i,d);
+        if(dat.hols[d]||SG.noD.has(i+'_'+d)||!(fh[0]||fh[1])) continue;
+        [0,1].forEach(h=>{ if((q.must[d]&(1<<h))&&(fh[h]||exFull(P,i,d))) soft.add(i+'_'+d+'_'+h); }); }
+    });
+    for(let d=1;d<=P.days;d++){ if(P.hols[d]) continue;
+      for(let h=0;h<(P.sun(d)?1:2);h++){ const c=P.p.filter(q=>q.ok[d]&(1<<h)).length;
+        if(c<P.req) SG.note.push(d+'日'+(P.sun(d)?'終日':sgHalf(1<<h))+'：×でない人が'+c+'人'); } }
+    const now=sgShortNow(), used=new Set(), cuts=[];
+    const best=await sgSolve(P,undefined,{soft,up});
+    if(!live()) return;
+    const min=best?exShort(P,best).reduce((t,x)=>t+x.need,0):now;
+    if(min>=now){ SG.msg='○や目標日数を変えても、不足（'+now+'人分）は減らせません。'; sgRender(); return; }
+    for(const ups of [new Set(), up]){
+      while(SG.list.length<5){
+        SG.msg='案'+(SG.list.length+1)+'/5を計算中…'; sgRender(); await tick();
+        if(!live()) return;
+        const a=await sgSolve(P,min,{soft,up:ups,cur,used,cuts});
+        if(!live()) return;
+        if(!a||exShort(P,a).reduce((t,x)=>t+x.need,0)>min) break;
+        const items=[], add=[], P2=Object.assign({},P,{p:P.p.map(q=>Object.assign({},q,{must:q.must.slice()}))});
+        P.p.forEach((q,i)=>{
+          let halves=0, fixed=0;
+          for(let d=1;d<=P.days;d++){
+            let bits=0; [0,1].forEach(h=>{ if(soft.has(i+'_'+d+'_'+h)&&!((a[i][d]>>h)&1)) bits|=1<<h; });
+            if(bits){ items.push({i,d,bits}); P2.p[i].must[d]&=~bits; }
+            halves+=exBits[a[i][d]]; fixed+=exBits[P2.p[i].must[d]];
+          }
+          const n=isFinite(q.tcap)?Math.max(0,halves-Math.max(q.tcap,fixed)):0;
+          if(n){ add.push({i,n}); P2.p[i].tcap+=n; }
+        });
+        if(!exVerify(P2,a)) break;
+        SG.list.push({items,add,a,cur,P,short:min});
+        if(!items.length&&!add.length) break;
+        items.forEach(x=>used.add(x.i+'_'+x.d)); add.forEach(x=>used.add('t'+x.i));
+        cuts.push(items.map(x=>'y'+x.i+'_'+x.d).concat(add.map(x=>'e'+x.i+'_1')));
+      }
+    }
+    SG.msg=SG.list.length?(min?'全部は埋まりません。不足を'+now+'→'+min+'人分に減らす案です。':'全部の枠が埋まる案です（'+SG.list.length+'件）。'):'時間内に案が見つかりませんでした。';
+  }catch(e){ if(!live()) return; SG.msg='計算できませんでした：'+String(e&&e.message||e).slice(0,150); }
+  sgRender();
+}
+function sgRender(){
+  const name=i=>sgEsc(staffList[i])+'さん', dat=getDat();
+  let h='<p><b>'+sgEsc(SG.msg)+'</b></p>';
+  if(SG.note.length) h+='<p style="color:#c0392b">'+SG.note.join('<br>')+'</p>';
+  SG.list.forEach((c,k)=>{
+    h+='<div style="border:1px solid #ccd;border-radius:8px;padding:10px;margin:10px 0"><b>案'+(k+1)+'</b>';
+    c.items.forEach((x,j)=>h+='<div style="margin:6px 0">'+name(x.i)+' '+x.d+'日 '+sgHalf(x.bits)+'：○ → △ <button class="btn btn-gray" onclick="sgNo('+k+','+j+')">この日は無理</button></div>');
+    c.add.forEach(x=>{ const t=+dat.targets[x.i]; h+='<div style="margin:6px 0">'+name(x.i)+' 目標 '+t+' → '+(t+x.n/2)+'日 <button class="btn btn-gray" onclick="sgNoT('+x.i+')">増やせない</button></div>'; });
+    if(!c.items.length&&!c.add.length) h+='<div>変更なしで組み直せます。</div>';
+    const moves=c.a.map((r,i)=>{ const t=[];
+      r.forEach((s,d)=>{ const p=s&~c.cur[i][d], q=c.cur[i][d]&~s; if(p) t.push('＋'+d+'日'+sgHalf(p)); if(q) t.push('−'+d+'日'+sgHalf(q)); });
+      return t.length?name(i)+'：'+t.join('　'):''; }).filter(Boolean);
+    h+='<details'+(moves.length<=5?' open':'')+'><summary>割り当ての動き（'+moves.length+'人）</summary><div style="font-size:.85rem">'+moves.join('<br>')+'</div></details>';
+    h+='<button class="btn btn-dark" style="margin-top:8px" onclick="sgApply('+k+')">この案で割り当てる</button></div>';
+  });
+  h+='<p><b>お願いしない人</b>（押すと計算し直し）<br>'+staffList.map((_,i)=>'<button class="btn '+(SG.noP.has(i)?'btn-red':'btn-gray')+'" style="margin:3px" onclick="sgNoP('+i+')">'+name(i)+'</button>').join('')+'</p>';
+  if(SG.noP.size||SG.noD.size||SG.noT.size) h+='<button class="btn btn-gray" onclick="sgReset()">除外をすべて解除</button>';
+  document.getElementById('sgBody').innerHTML=h;
+}
+function sgNo(k,j){ const x=SG.list[k].items[j]; SG.noD.add(x.i+'_'+x.d); sgRun(); }
+function sgNoT(i){ SG.noT.add(i); sgRun(); }
+function sgNoP(i){ if(!SG.noP.delete(i)) SG.noP.add(i); sgRun(); }
+function sgReset(){ SG.noP.clear(); SG.noD.clear(); SG.noT.clear(); sgRun(); }
+function sgApply(k){
+  const c=SG.list[k]; sgClose();
+  openConfirm('この案で割り当てる','案にある○は△に変わり、目標日数の変更も反映します。本人への確認は済んでいますか？\n（「戻る」で元に戻せます）','反映する',function(){
+    const dat=getDat(), bs=dat.beforeAssign; if(!bs||SG.key!==lsKey(getY(),getM())) return;
+    histBusy=true;
+    try{
+      c.items.forEach(x=>[0,1].forEach(h=>{ if(!(x.bits&(1<<h))) return;
+        setFixedHalf(dat,x.i,x.d,h,false); bs.shifts[x.i][x.d][h]=2;
+        const p=bs.picks&&bs.picks[x.i]; if(p&&p.s&&p.s[x.d]) p.s[x.d][h]=false; }));
+      c.add.forEach(x=>{ dat.targets[x.i]=+dat.targets[x.i]+x.n/2; });
+      exApply(dat,c.P,c.a);
+    } finally { histBusy=false; histCommit(); }
+    showToast('案を反映しました（不足'+c.short+'人分）');
+  },false);
 }
 
 /* ── キーボード ── */
 document.addEventListener('keydown',function(e){
   if(isImeKey(e))return;
   if(e.key==='Enter'&&document.getElementById('noteModal').classList.contains('open'))saveNote();
-  if(e.key==='Escape'){closeNoteModal();closeAllNotes();closeGuideModal();closeOmrGuide();closeConfirm();}
+  if(e.key==='Escape'){closeNoteModal();closeAllNotes();closeGuideModal();closeOmrGuide();closeConfirm();sgClose();}
 });
 
 /* ── PC幅に戻った時、モバイル用の開閉状態をリセット ── */
